@@ -1,16 +1,26 @@
-@import "tailwindcss";
-@import "./colors.css";
-@import "./typography.css";
+@import 'tailwindcss';
+@import './colors.css';
+@import './typography.css';
 
-html,
-body,
-#root {
-  min-height: 100%;
+@layer base {
+  body {
+    @apply bg-app-background font-sans text-body text-body-text;
+    margin: 0;
+    min-width: 320px;
+  }
 }
 
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }

@@ -1,3 +1,14 @@
+/* Inter Variable is loaded once in main.jsx through Fontsource. */
 @theme {
-  --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --text-main-heading: 24px;
+  --text-main-heading--line-height: 32px;
+  --text-page-title: 20px;
+  --text-page-title--line-height: 28px;
+  --text-section-heading: 16px;
+  --text-section-heading--line-height: 24px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-label: 13px;
+  --text-label--line-height: 20px;
 }
