@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "./colors.css";
+@import "./typography.css";
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
