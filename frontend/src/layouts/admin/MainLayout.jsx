@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getAdminSession, signOutAdmin } from '../../features/authentication/adminSession.js'
 import { findAdminNavItem } from './navigation.js'
 import Navbar from './Navbar.jsx'
@@ -8,13 +8,13 @@ import Sidebar from './Sidebar.jsx'
 export default function MainLayout({ children }) {
   const session = getAdminSession()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const current = findAdminNavItem(pathname)
+  const current = findAdminNavItem(location.pathname)
 
   if (!session) {
-    return <Navigate to="/admin/login" replace />
+    return <Navigate to="/admin/login" replace state={{ from: location }} />
   }
 
   function logout() {
@@ -54,7 +54,7 @@ export default function MainLayout({ children }) {
           onLogout={logout}
         />
         <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-          {children}
+          {children ?? <Outlet />}
         </main>
       </div>
     </div>

@@ -1,12 +1,101 @@
-import { Route, Routes } from 'react-router-dom'
-import routeConfig from './routeConfig.js'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import HomePage from '../pages/common/HomePage.jsx'
+import SignInPage from '../pages/common/SignInPage.jsx'
+import SignUpPage from '../pages/common/SignUpPage.jsx'
+import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
+import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
+import AdminSectionPage from '../pages/admin/AdminSectionPage.jsx'
+import MainLayout from '../layouts/admin/MainLayout.jsx'
+import { flattenAdminNavigation } from '../layouts/admin/navigation.js'
+import { getAdminReturnPath } from '../features/authentication/adminSession.js'
+import useAuth from '../hooks/useAuth.js'
+import { ROLES } from '../utils/roles.js'
+import ProtectedRoute from './ProtectedRoute.jsx'
+
+const adminSections = flattenAdminNavigation().filter((item) => item.to !== '/admin')
+
+function toAdminChildPath(path) {
+  return path.startsWith('/admin/') ? path.slice('/admin/'.length) : path
+}
+
+function RouteFallback({ title, message, standalone = false }) {
+  const content = (
+    <section className="rounded-[12px] border border-divider bg-white p-6">
+      <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">
+        Clinical management platform
+      </p>
+      <h1 className="mt-2 text-main-heading font-semibold text-body-text">{title}</h1>
+      <p className="mt-2 max-w-2xl text-body leading-6 text-muted">{message}</p>
+    </section>
+  )
+
+  if (!standalone) return content
+
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-app-background px-6">
+      {content}
+    </main>
+  )
+}
+
+function AdminLoginRoute() {
+  const { user } = useAuth()
+  const location = useLocation()
+
+  if (user) {
+    return <Navigate to={getAdminReturnPath(location.state)} replace />
+  }
+
+  return <AdminLoginPage />
+}
 
 function AppRoutes() {
   return (
     <Routes>
-      {routeConfig.map(({ path, element: Element }) => (
-        <Route key={path} path={path} element={<Element />} />
-      ))}
+      <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<SignInPage />} />
+      <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/admin/login" element={<AdminLoginRoute />} />
+
+      <Route
+        element={
+          <ProtectedRoute
+            allowedRoles={[ROLES.CLINIC_ADMINISTRATOR]}
+            loginPath="/admin/login"
+          />
+        }
+      >
+        <Route path="/admin" element={<MainLayout />}>
+          <Route index element={<AdminDashboardPage />} />
+          {adminSections.map((item) => (
+            <Route
+              key={item.to}
+              path={toAdminChildPath(item.to)}
+              element={<AdminSectionPage />}
+            />
+          ))}
+          <Route
+            path="*"
+            element={
+              <RouteFallback
+                title="Page not found"
+                message="This page is not available yet."
+              />
+            }
+          />
+        </Route>
+      </Route>
+
+      <Route
+        path="*"
+        element={
+          <RouteFallback
+            standalone
+            title="Page not found"
+            message="This page is not available yet."
+          />
+        }
+      />
     </Routes>
   )
 }
