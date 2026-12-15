@@ -1,3 +1,5 @@
+import { ROLES } from '../../utils/roles.js'
+
 /**
  * Temporary development admin account.
  * This is not production security. Delete this file when admin login
@@ -8,5 +10,5 @@ export const temporaryAdminAccount = {
   username: 'admin',
   password: 'Admin@12345',
   name: 'Dr. Sarah Jenkins',
-  role: 'Clinic Administrator',
+  role: ROLES.CLINIC_ADMINISTRATOR,
 }

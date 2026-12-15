@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, IdCard, Lock, Plus, ShieldCheck } from 'lucide-react'
 import Button from '../../components/common/Button.jsx'
 import Checkbox from '../../components/common/Checkbox.jsx'
 import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
 import { signInAdmin } from '../../features/authentication/adminAuth.js'
-import { getAdminSession } from '../../features/authentication/adminSession.js'
+import { getAdminReturnPath, getAdminSession } from '../../features/authentication/adminSession.js'
 
 const initialValues = {
   identifier: '',
@@ -27,12 +27,14 @@ function validate(values) {
 
 function AdminLoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [authMessage, setAuthMessage] = useState('')
+  const destination = getAdminReturnPath(location.state)
 
   if (getAdminSession()) {
-    return <Navigate to="/admin" replace />
+    return <Navigate to={destination} replace />
   }
 
   function updateField(field, value) {
@@ -66,7 +68,7 @@ function AdminLoginPage() {
       return
     }
 
-    navigate('/admin', { replace: true })
+    navigate(destination, { replace: true })
   }
 
   return (

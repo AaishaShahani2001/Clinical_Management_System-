@@ -24,3 +24,14 @@ export function signOutAdmin() {
   localStorage.removeItem(SESSION_KEY)
   sessionStorage.removeItem(SESSION_KEY)
 }
+
+export function getAdminReturnPath(state) {
+  const from = state?.from
+  const pathname = typeof from?.pathname === 'string' ? from.pathname : ''
+  const isAdminPage = pathname === '/admin' || pathname.startsWith('/admin/')
+  const isLogin = pathname === '/admin/login' || pathname.startsWith('/admin/login/')
+
+  if (!isAdminPage || isLogin) return '/admin'
+
+  return `${pathname}${from.search || ''}${from.hash || ''}`
+}
