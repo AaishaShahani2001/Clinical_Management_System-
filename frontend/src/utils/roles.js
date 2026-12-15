@@ -1,5 +1,8 @@
 export const ROLES = {
   CLINIC_ADMINISTRATOR: 'Clinic Administrator',
+  PATIENT: 'Patient',
+  RECEPTIONIST: 'Receptionist',
+  DOCTOR: 'Doctor',
 }
 
 export function hasRole(user, allowedRoles = []) {

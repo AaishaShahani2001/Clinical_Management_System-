@@ -1,5 +1,6 @@
 import { temporaryAdminAccount } from './adminCredentials.js'
 import { saveAdminSession } from './adminSession.js'
+import { clearPortalSession } from './portalSession.js'
 
 /**
  * Validates the temporary admin account and stores a session.
@@ -26,6 +27,7 @@ export function signInAdmin({ identifier, password, remember }) {
     role: temporaryAdminAccount.role,
   }
 
+  clearPortalSession()
   saveAdminSession(session, remember)
 
   return { ok: true, session }

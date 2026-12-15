@@ -1,7 +1,13 @@
-import { getAdminSession } from '../features/authentication/adminSession.js'
+import { getAdminSession, signOutAdmin } from '../features/authentication/adminSession.js'
+import { clearPortalSession, getPortalSession } from '../features/authentication/portalSession.js'
 
 export default function useAuth() {
-  const user = getAdminSession()
+  const user = getAdminSession() || getPortalSession()
 
-  return { user }
+  function signOut() {
+    signOutAdmin()
+    clearPortalSession()
+  }
+
+  return { user, signOut }
 }

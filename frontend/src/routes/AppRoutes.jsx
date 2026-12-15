@@ -6,10 +6,13 @@ import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
 import AdminSectionPage from '../pages/admin/AdminSectionPage.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
+import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
+import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
+import ReceptionistMainLayout from '../layouts/receptionist/MainLayout.jsx'
 import { flattenAdminNavigation } from '../layouts/admin/navigation.js'
 import { getAdminReturnPath } from '../features/authentication/adminSession.js'
 import useAuth from '../hooks/useAuth.js'
-import { ROLES } from '../utils/roles.js'
+import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 const adminSections = flattenAdminNavigation().filter((item) => item.to !== '/admin')
@@ -42,7 +45,7 @@ function AdminLoginRoute() {
   const { user } = useAuth()
   const location = useLocation()
 
-  if (user) {
+  if (user && hasRole(user, [ROLES.CLINIC_ADMINISTRATOR])) {
     return <Navigate to={getAdminReturnPath(location.state)} replace />
   }
 
@@ -84,6 +87,24 @@ function AppRoutes() {
             }
           />
         </Route>
+      </Route>
+
+      <Route
+        element={<ProtectedRoute allowedRoles={[ROLES.DOCTOR]} loginPath="/login" />}
+      >
+        <Route path="/doctor" element={<DoctorMainLayout />} />
+      </Route>
+
+      <Route
+        element={<ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]} loginPath="/login" />}
+      >
+        <Route path="/receptionist" element={<ReceptionistMainLayout />} />
+      </Route>
+
+      <Route
+        element={<ProtectedRoute allowedRoles={[ROLES.PATIENT]} loginPath="/login" />}
+      >
+        <Route path="/patient" element={<PatientMainLayout />} />
       </Route>
 
       <Route
