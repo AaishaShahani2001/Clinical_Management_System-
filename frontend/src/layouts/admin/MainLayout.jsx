@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { getAdminSession, signOutAdmin } from '../../features/authentication/adminSession.js'
+import { clearPortalSession } from '../../features/authentication/portalSession.js'
 import { findAdminNavItem } from './navigation.js'
 import Navbar from './Navbar.jsx'
 import Sidebar from './Sidebar.jsx'
@@ -19,6 +20,7 @@ export default function MainLayout({ children }) {
 
   function logout() {
     signOutAdmin()
+    clearPortalSession()
     navigate('/admin/login', { replace: true })
   }
 

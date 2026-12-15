@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,7 +15,9 @@ import {
 } from 'lucide-react'
 import Button from '../../components/common/Button.jsx'
 import Checkbox from '../../components/common/Checkbox.jsx'
+import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
+import { signInPortal } from '../../features/authentication/portalAuth.js'
 
 const portals = [
   { value: 'patient', label: 'Patient', icon: UserRound },
@@ -56,10 +58,14 @@ function validateSignIn(values) {
 }
 
 function SignInPage() {
+  const navigate = useNavigate()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
+  const [authMessage, setAuthMessage] = useState('')
+  const [authType, setAuthType] = useState('error')
 
   function updateField(field, value) {
+    setAuthMessage('')
     setValues((current) => ({ ...current, [field]: value }))
     setErrors((current) => {
       if (!current[field]) return current
@@ -71,7 +77,27 @@ function SignInPage() {
 
   function handleSubmit(event) {
     event.preventDefault()
-    setErrors(validateSignIn(values))
+    const nextErrors = validateSignIn(values)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) {
+      setAuthMessage('')
+      return
+    }
+
+    const result = signInPortal({
+      portal: values.portal,
+      identifier: values.identifier,
+      password: values.password,
+      remember: values.rememberMe,
+    })
+
+    if (!result.ok || !result.redirectTo) {
+      setAuthType(result.ok ? 'success' : 'error')
+      setAuthMessage(result.message)
+      return
+    }
+
+    navigate(result.redirectTo, { replace: true })
   }
 
   return (
@@ -172,6 +198,7 @@ function SignInPage() {
             </p>
 
             <form className="mt-5 flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
+              {authMessage && <Feedback type={authType} message={authMessage} />}
               <InputField
                 id="identifier"
                 name="identifier"
