@@ -124,15 +124,23 @@ function SignInPage() {
             >
               {portals.map(({ value, label, icon: Icon }) => {
                 const selected = values.portal === value
+                const chipClass = `inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-3 py-2 text-[13px] leading-5 font-medium transition-colors ${
+                  selected
+                    ? 'bg-primary text-white'
+                    : 'text-body-text hover:bg-table-header'
+                }`
+
+                if (value === 'admin') {
+                  return (
+                    <Link key={value} to="/admin/login" className={chipClass}>
+                      <Icon aria-hidden="true" className="size-4 shrink-0" />
+                      {label}
+                    </Link>
+                  )
+                }
+
                 return (
-                  <label
-                    key={value}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] px-3 py-2 text-[13px] leading-5 font-medium transition-colors ${
-                      selected
-                        ? 'bg-primary text-white'
-                        : 'text-body-text hover:bg-table-header'
-                    }`}
-                  >
+                  <label key={value} className={chipClass}>
                     <input
                       type="radio"
                       name="portal"
