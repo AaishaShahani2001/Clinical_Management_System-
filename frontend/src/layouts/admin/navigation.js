@@ -37,5 +37,11 @@ export function flattenAdminNavigation() {
 }
 
 export function findAdminNavItem(pathname) {
-  return flattenAdminNavigation().find((item) => item.to === pathname)
+  const items = flattenAdminNavigation()
+  const exact = items.find((item) => item.to === pathname)
+  if (exact) return exact
+
+  return items
+    .filter((item) => item.to !== '/admin' && pathname.startsWith(`${item.to}/`))
+    .sort((left, right) => right.to.length - left.to.length)[0]
 }
