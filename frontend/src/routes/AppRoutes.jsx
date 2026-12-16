@@ -5,6 +5,9 @@ import SignUpPage from '../pages/common/SignUpPage.jsx'
 import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
 import AdminSectionPage from '../pages/admin/AdminSectionPage.jsx'
+import UserManagementPage, { UserManagementLayout } from '../pages/admin/UserManagement/UserManagement.jsx'
+import UserForm from '../pages/admin/UserManagement/UserForm.jsx'
+import UserDetails from '../pages/admin/UserManagement/UserDetails.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
 import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
 import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
@@ -15,7 +18,9 @@ import useAuth from '../hooks/useAuth.js'
 import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
-const adminSections = flattenAdminNavigation().filter((item) => item.to !== '/admin')
+const adminSections = flattenAdminNavigation().filter(
+  (item) => item.to !== '/admin' && item.to !== '/admin/users',
+)
 
 function toAdminChildPath(path) {
   return path.startsWith('/admin/') ? path.slice('/admin/'.length) : path
@@ -70,6 +75,12 @@ function AppRoutes() {
       >
         <Route path="/admin" element={<MainLayout />}>
           <Route index element={<AdminDashboardPage />} />
+          <Route path="users" element={<UserManagementLayout />}>
+            <Route index element={<UserManagementPage />} />
+            <Route path="new" element={<UserForm />} />
+            <Route path=":userId/edit" element={<UserForm />} />
+            <Route path=":userId" element={<UserDetails />} />
+          </Route>
           {adminSections.map((item) => (
             <Route
               key={item.to}
