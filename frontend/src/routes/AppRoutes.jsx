@@ -8,6 +8,10 @@ import AdminSectionPage from '../pages/admin/AdminSectionPage.jsx'
 import UserManagementPage, { UserManagementLayout } from '../pages/admin/UserManagement/UserManagement.jsx'
 import UserForm from '../pages/admin/UserManagement/UserForm.jsx'
 import UserDetails from '../pages/admin/UserManagement/UserDetails.jsx'
+import RoleManagementPage, { RoleManagementLayout } from '../pages/admin/RoleManagement/RoleManagement.jsx'
+import RoleForm from '../pages/admin/RoleManagement/RoleForm.jsx'
+import RoleDetails from '../pages/admin/RoleManagement/RoleDetails.jsx'
+import RoleAssignedStaff from '../pages/admin/RoleManagement/RoleAssignedStaff.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
 import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
 import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
@@ -19,7 +23,7 @@ import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 const adminSections = flattenAdminNavigation().filter(
-  (item) => item.to !== '/admin' && item.to !== '/admin/users',
+  (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles',
 )
 
 function toAdminChildPath(path) {
@@ -80,6 +84,13 @@ function AppRoutes() {
             <Route path="new" element={<UserForm />} />
             <Route path=":userId/edit" element={<UserForm />} />
             <Route path=":userId" element={<UserDetails />} />
+          </Route>
+          <Route path="roles" element={<RoleManagementLayout />}>
+            <Route index element={<RoleManagementPage />} />
+            <Route path="new" element={<RoleForm />} />
+            <Route path=":roleId/edit" element={<RoleForm />} />
+            <Route path=":roleId/staff" element={<RoleAssignedStaff />} />
+            <Route path=":roleId" element={<RoleDetails />} />
           </Route>
           {adminSections.map((item) => (
             <Route
