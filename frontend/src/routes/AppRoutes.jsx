@@ -20,6 +20,20 @@ import MainLayout from '../layouts/admin/MainLayout.jsx'
 import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
 import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
 import ReceptionistMainLayout from '../layouts/receptionist/MainLayout.jsx'
+import DoctorDashboardPage from '../pages/doctor/DoctorDashboardPage.jsx'
+import DoctorAppointmentsPage from '../pages/doctor/DoctorAppointmentsPage.jsx'
+import DoctorAppointmentDetailsPage from '../pages/doctor/DoctorAppointmentDetailsPage.jsx'
+import DoctorConsultationStatusPage from '../pages/doctor/DoctorConsultationStatusPage.jsx'
+import DoctorConsultationFormPage from '../pages/doctor/DoctorConsultationFormPage.jsx'
+import DoctorConsultationHistoryPage from '../pages/doctor/DoctorConsultationHistoryPage.jsx'
+import DoctorMedicalRecordsPage from '../pages/doctor/DoctorMedicalRecordsPage.jsx'
+import DoctorPrescriptionsPage from '../pages/doctor/DoctorPrescriptionsPage.jsx'
+import DoctorRxHistoryPage from '../pages/doctor/DoctorRxHistoryPage.jsx'
+import PatientDashboardPage from '../pages/patient/PatientDashboardPage.jsx'
+import PatientProfilePage from '../pages/patient/PatientProfilePage.jsx'
+import PatientMedicalRecordPage from '../pages/patient/PatientMedicalRecordPage.jsx'
+import PatientConsultationsPage from '../pages/patient/PatientConsultationsPage.jsx'
+import PatientPrescriptionsPage from '../pages/patient/PatientPrescriptionsPage.jsx'
 import { flattenAdminNavigation } from '../layouts/admin/navigation.js'
 import { getAdminReturnPath } from '../features/authentication/adminSession.js'
 import useAuth from '../hooks/useAuth.js'
@@ -122,7 +136,29 @@ function AppRoutes() {
       <Route
         element={<ProtectedRoute allowedRoles={[ROLES.DOCTOR]} loginPath="/login" />}
       >
-        <Route path="/doctor" element={<DoctorMainLayout />} />
+        <Route path="/doctor" element={<DoctorMainLayout />}>
+          <Route index element={<DoctorDashboardPage />} />
+          <Route path="appointments" element={<DoctorAppointmentsPage />} />
+          <Route path="appointments/:appointmentId" element={<DoctorAppointmentDetailsPage />} />
+          <Route path="consultations" element={<DoctorConsultationStatusPage />} />
+          <Route path="consultations/new" element={<DoctorConsultationFormPage />} />
+          <Route path="consultations/:consultationId" element={<DoctorConsultationFormPage />} />
+          <Route path="consultation-history" element={<DoctorConsultationHistoryPage />} />
+          <Route path="medical-records" element={<DoctorMedicalRecordsPage />} />
+          <Route path="medical-records/:patientId" element={<DoctorMedicalRecordsPage />} />
+          <Route path="prescriptions" element={<DoctorPrescriptionsPage />} />
+          <Route path="prescriptions/:rxId" element={<DoctorPrescriptionsPage />} />
+          <Route path="rx-history" element={<DoctorRxHistoryPage />} />
+          <Route
+            path="*"
+            element={
+              <RouteFallback
+                title="Page not found"
+                message="This doctor portal page is not available yet."
+              />
+            }
+          />
+        </Route>
       </Route>
 
       <Route
@@ -134,7 +170,26 @@ function AppRoutes() {
       <Route
         element={<ProtectedRoute allowedRoles={[ROLES.PATIENT]} loginPath="/login" />}
       >
-        <Route path="/patient" element={<PatientMainLayout />} />
+        <Route path="/patient" element={<PatientMainLayout />}>
+          <Route index element={<PatientDashboardPage />} />
+          <Route path="profile" element={<PatientProfilePage />} />
+          <Route path="profile/:patientId" element={<PatientProfilePage />} />
+          <Route path="medical-record" element={<PatientMedicalRecordPage />} />
+          <Route path="medical-record/:patientId" element={<PatientMedicalRecordPage />} />
+          <Route path="consultations" element={<PatientConsultationsPage />} />
+          <Route path="consultations/:patientId" element={<PatientConsultationsPage />} />
+          <Route path="prescriptions" element={<PatientPrescriptionsPage />} />
+          <Route path="prescriptions/:patientId" element={<PatientPrescriptionsPage />} />
+          <Route
+            path="*"
+            element={
+              <RouteFallback
+                title="Page not found"
+                message="This patient portal page is not available yet."
+              />
+            }
+          />
+        </Route>
       </Route>
 
       <Route
