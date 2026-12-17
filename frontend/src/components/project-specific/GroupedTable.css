@@ -1,0 +1,6 @@
+/* Table with month or day headings */
+.clinic .grouped-table { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+.clinic .grouped-table table { width: 100%; border-collapse: collapse; }
+.clinic .group-row td { height: 38px; background: var(--bg); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.clinic .group-row td > div { display: flex; justify-content: space-between; gap: 12px; }
+.clinic .group-row strong { color: var(--text); font-weight: 600; }

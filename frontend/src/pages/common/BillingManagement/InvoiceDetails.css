@@ -1,0 +1,81 @@
+/* Invoice details, payment status and activity */
+
+.page-invoice-details .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- Payment status ---------- */
+.page-invoice-details .status-card { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); margin-bottom: 20px; }
+.page-invoice-details .status-card > div { padding: 20px 22px; min-width: 0; }
+.page-invoice-details .status-card > div + div { border-left: 1px solid var(--border); }
+.page-invoice-details .sc-label { font-size: 12px; color: var(--text-2); }
+.page-invoice-details .sc-value { font-size: 20px; font-weight: 700; margin-top: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-invoice-details .sc-value.due { color: var(--danger); }
+.page-invoice-details .sc-value.ok { color: var(--success); }
+.page-invoice-details .sc-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.page-invoice-details .sc-sub.late { color: var(--danger); font-weight: 600; }
+.page-invoice-details .sc-sub.soon { color: var(--warning); font-weight: 600; }
+.page-invoice-details .progress-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.page-invoice-details .progress-top strong { font-size: 20px; }
+.page-invoice-details .progress { height: 10px; margin: 12px 0 8px; border-radius: 999px; background: var(--table-head); overflow: hidden; }
+.page-invoice-details .progress-bar { height: 100%; border-radius: 999px; background: var(--success); transition: width 0.3s; }
+.page-invoice-details .progress-bar.part { background: var(--warning); }
+.page-invoice-details .progress-bar.late { background: var(--danger); }
+
+/* ---------- Layout ---------- */
+.page-invoice-details .id-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+.page-invoice-details .id-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.page-invoice-details .invoice-paper.big { padding: 36px 40px; font-size: 13px; box-shadow: var(--shadow); }
+.page-invoice-details .invoice-paper.big .ip-title h3 { font-size: 24px; }
+.page-invoice-details .invoice-paper.big .ip-grid { grid-template-columns: repeat(4, 1fr); margin: 22px 0; }
+.page-invoice-details .invoice-paper.big .ip-items td { padding: 11px 0; }
+.page-invoice-details .invoice-paper.big .ip-items th { padding: 9px 0; }
+.page-invoice-details .invoice-paper.big .ip-totals { width: 280px; }
+.page-invoice-details .invoice-paper.big .ip-value { font-size: 14px; }
+.page-invoice-details .paid-stamp { display: inline-block; padding: 4px 12px; border: 2px solid currentColor; border-radius: 6px; font-weight: 800; letter-spacing: 0.12em; font-size: 13px; transform: rotate(-4deg); }
+
+/* ---------- Payments ---------- */
+.page-invoice-details .pay-list { list-style: none; }
+.page-invoice-details .pay-list li { display: flex; gap: 12px; padding: 14px 20px; align-items: flex-start; }
+.page-invoice-details .pay-list li + li { border-top: 1px solid var(--border); }
+.page-invoice-details .pay-icon { width: 34px; height: 34px; border-radius: var(--radius-sm); background: var(--success-soft); color: var(--success); display: grid; place-items: center; flex-shrink: 0; }
+.page-invoice-details .pay-main { flex: 1; min-width: 0; }
+.page-invoice-details .pay-amount { font-weight: 700; }
+.page-invoice-details .pay-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.page-invoice-details .pay-ref { font-size: 12px; color: var(--text-3); margin-top: 2px; word-break: break-word; }
+.page-invoice-details .pay-id { font-size: 11px; color: var(--text-3); font-weight: 600; white-space: nowrap; }
+.page-invoice-details .pay-empty { padding: 26px 20px !important; justify-content: center; color: var(--text-2); font-size: 13px; text-align: center; }
+.page-invoice-details .new-pay { animation: flash 1.6s ease-out; }
+
+/* ---------- Activity ---------- */
+.page-invoice-details .activity { list-style: none; }
+.page-invoice-details .activity li { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
+.page-invoice-details .activity li:last-child { padding-bottom: 0; }
+.page-invoice-details .activity li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--border); }
+.page-invoice-details .activity li:last-child::before { display: none; }
+.page-invoice-details .a-dot { width: 12px; height: 12px; border-radius: 50%; margin-top: 3px; flex-shrink: 0; position: relative; z-index: 1; box-shadow: 0 0 0 3px #fff; }
+.page-invoice-details .a-name { font-weight: 600; font-size: 13px; }
+.page-invoice-details .a-time { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+/* ---------- Visit info ---------- */
+.page-invoice-details .info-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.page-invoice-details .info-list .full { grid-column: span 2; }
+.page-invoice-details .info-list dt { font-size: 12px; color: var(--text-2); }
+.page-invoice-details .info-list dd { margin-top: 3px; font-weight: 500; word-break: break-word; }
+.page-invoice-details .link { color: var(--primary); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
+.page-invoice-details .link:hover { text-decoration: underline; }
+
+@media (max-width: 1280px) {
+  .page-invoice-details .id-layout { grid-template-columns: 1fr; }
+  .page-invoice-details .status-card { grid-template-columns: repeat(2, 1fr); }
+  .page-invoice-details .status-card > div:first-child { grid-column: span 2; }
+  .page-invoice-details .status-card > div:nth-child(2), .page-invoice-details .status-card > div:nth-child(4) { border-left: 0; }
+  .page-invoice-details .status-card > div:nth-child(n + 2) { border-top: 1px solid var(--border); }
+}
+
+@keyframes flash { from { background: #dcfce7; } }
+
+@media (max-width: 640px) {
+  .page-invoice-details .status-card { grid-template-columns: minmax(0, 1fr); }
+  .page-invoice-details .status-card > div:first-child { grid-column: auto; }
+  .page-invoice-details .invoice-paper.big { padding: 20px; }
+  .page-invoice-details .invoice-paper.big .ip-grid { grid-template-columns: 1fr 1fr; }
+}

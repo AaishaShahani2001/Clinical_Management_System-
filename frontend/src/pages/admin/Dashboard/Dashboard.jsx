@@ -32,7 +32,7 @@ import {
   todayISO,
   toMinutes,
 } from '../../../utils/format.js'
-import { showToast, sprint2 } from '../../../utils/showToast.jsx'
+import { showToast } from '../../../utils/showToast.jsx'
 import './Dashboard.css'
 
 const PERIODS = [
@@ -452,11 +452,7 @@ export default function Dashboard() {
     return `${day}, ${formatTime(t)}`
   }
   const apptLink = (a) => <Link to={`/admin/appointments/${encodeURIComponent(a.id)}`}>{a.id}</Link>
-  const invLink = (id) => (
-    <button type="button" onClick={sprint2}>
-      {id}
-    </button>
-  )
+  const invLink = (id) => <Link to={`/admin/billing/invoices/${encodeURIComponent(id)}`}>{id}</Link>
   const events = []
   appointments.forEach((a) => {
     const d = docById(a.doctorId)
@@ -539,6 +535,7 @@ export default function Dashboard() {
       n: overdueInv.length,
       title: 'Overdue invoices',
       sub: overdueInv.length ? `${lkr(overdueAmt, true)} past the due date` : 'Every invoice is within its terms',
+      to: '/admin/billing/history?status=Overdue',
     },
     {
       cls: 'amber',
@@ -546,6 +543,7 @@ export default function Dashboard() {
       n: toBill.length,
       title: 'Visits waiting to be billed',
       sub: toBill.length ? 'Completed visits with no invoice' : 'All completed visits are billed',
+      to: '/admin/billing/counter',
     },
     {
       cls: 'violet',
@@ -844,13 +842,7 @@ export default function Dashboard() {
               )
               return (
                 <li key={x.title} className={x.n ? '' : 'done'}>
-                  {x.to ? (
-                    <Link to={x.to}>{inner}</Link>
-                  ) : (
-                    <button type="button" onClick={sprint2}>
-                      {inner}
-                    </button>
-                  )}
+                  <Link to={x.to}>{inner}</Link>
                 </li>
               )
             })}

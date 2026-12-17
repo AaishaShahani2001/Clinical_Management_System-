@@ -1,0 +1,44 @@
+/* Billing history */
+
+/* ---------- Summary strip ---------- */
+.page-billing-history .summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 20px; }
+.page-billing-history .summary > div { padding: 18px 22px; min-width: 0; }
+.page-billing-history .summary > div + div { border-left: 1px solid var(--border); }
+.page-billing-history .s-label { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.page-billing-history .s-label .icon { width: 16px; height: 16px; color: var(--text-3); }
+.page-billing-history .s-value { margin-top: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-billing-history .s-value.ok { color: var(--success); }
+.page-billing-history .s-value.due { color: var(--danger); }
+.page-billing-history .s-sub { margin-top: 2px; font-size: 12px; color: var(--text-3); }
+
+/* ---------- Filters ---------- */
+.page-billing-history .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.page-billing-history .custom-range { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.page-billing-history .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--bg); }
+.page-billing-history .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 6px 0 12px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
+.page-billing-history .chip button { width: 20px; height: 20px; border: 0; border-radius: 50%; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.page-billing-history .chip button:hover { background: rgba(37, 99, 235, 0.12); }
+.page-billing-history .chip .icon { width: 12px; height: 12px; }
+
+/* ---------- Table ---------- */
+.page-billing-history .sort { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.page-billing-history .sort:hover { color: var(--text); }
+.page-billing-history .sort::after { content: '↕'; font-size: 11px; opacity: 0.35; }
+.page-billing-history .sort.asc::after { content: '↑'; opacity: 1; color: var(--primary); }
+.page-billing-history .sort.desc::after { content: '↓'; opacity: 1; color: var(--primary); }
+.page-billing-history .inv-id { font-weight: 600; color: var(--primary); white-space: nowrap; }
+.page-billing-history .cell-main { font-weight: 500; }
+.page-billing-history .money { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-billing-history .money.due { color: var(--danger); }
+.page-billing-history .tag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: var(--table-head); color: var(--text-2); font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; vertical-align: 1px; }
+
+/* Month headings */
+.page-billing-history .page-size { display: flex; align-items: center; gap: 8px; }
+
+.page-billing-history .toolbar-search { max-width: 340px; }
+.page-billing-history .table-body { padding: 20px; }
+.page-billing-history .money.none { color: var(--text-2); font-weight: 500; }
+.page-billing-history .history-footer { display: flex; align-items: flex-end; gap: 16px; margin-top: 16px; }
+.page-billing-history .page-size { width: 110px; }
+@media (max-width: 1000px) { .page-billing-history .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .page-billing-history .history-footer { flex-direction: column; align-items: stretch; } }

@@ -75,6 +75,7 @@ section + .clinic { margin-top: 20px; }
 .clinic .kpi-icon.green { background: var(--success-soft); color: var(--success); }
 .clinic .kpi-icon.amber { background: var(--warning-soft); color: var(--warning); }
 .clinic .kpi-icon.slate { background: var(--table-head); color: var(--text-2); }
+.clinic .kpi-icon.red { background: var(--danger-soft); color: var(--danger); }
 .clinic .kpi-icon.violet { background: #ede9fe; color: #7c3aed; }
 .clinic .kpi-label { font-size: 13px; color: var(--text-2); font-weight: 500; }
 .clinic .kpi-value { font-size: 24px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
@@ -119,4 +120,23 @@ section + .clinic { margin-top: 20px; }
   .clinic .card-body { padding: 14px; }
   .clinic .card-head { flex-wrap: wrap; }
   .clinic .card-head .flex-1 { flex-basis: 200px; }
+}
+
+@media (min-width: 1281px) and (max-width: 1420px) {
+  .clinic .kpi { padding: 16px; gap: 12px; }
+  .clinic .kpi-value { font-size: 20px; }
+}
+
+/* Printing: when a page has a .print-area (invoice, receipt, shift summary or report), only that part is printed. */
+@media print {
+  body:has(.print-area) :not(:has(.print-area), .print-area, .print-area *) { display: none !important; }
+  body:has(.print-area) :has(.print-area) {
+    display: block !important; position: static !important; overflow: visible !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important;
+    max-width: none !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; background: none !important; box-shadow: none !important;
+  }
+  .print-area { border: 0 !important; box-shadow: none !important; print-color-adjust: exact; }
+  .print-area .no-print { display: none !important; }
+  .print-area .card { break-inside: avoid; }
 }

@@ -17,6 +17,7 @@ import { CLINIC, defaultSchedule, loadData } from '../../features/other-modules/
 import useAppointmentPaths from '../../hooks/useAppointmentPaths.js'
 import useAppointmentStatus from '../../hooks/useAppointmentStatus.jsx'
 import useAuth from '../../hooks/useAuth.js'
+import useBillingPaths from '../../hooks/useBillingPaths.js'
 import {
   dayKey,
   formatDate,
@@ -28,7 +29,6 @@ import {
   todayISO,
   toMinutes,
 } from '../../utils/format.js'
-import { sprint2 } from '../../utils/showToast.jsx'
 import './FrontDeskPage.css'
 
 const LATE_AFTER = 10 // minutes after the start time
@@ -56,6 +56,7 @@ const EMPTY = {
 export default function FrontDeskPage() {
   const { user } = useAuth()
   const paths = useAppointmentPaths()
+  const billing = useBillingPaths()
   const [doctors] = useState(() => loadData('doctors'))
   const [schedules] = useState(() => loadData('schedules'))
   const [appointments, setAppointments] = useState(() => loadData('appointments'))
@@ -190,19 +191,19 @@ export default function FrontDeskPage() {
       const inv = invoiceFor(a)
       if (!inv)
         return (
-          <Button className="compact" icon={<Icon name="fileText" />} onClick={sprint2}>
+          <LinkButton size="sm" icon={<Icon name="fileText" />} to={billing.billVisit(a.id)}>
             Bill
-          </Button>
+          </LinkButton>
         )
       const paid = paidMap[inv.id] || 0
       return invoiceStatus(inv, paid) === 'Paid' ? (
-        <button type="button" className="inv-ok" onClick={sprint2}>
+        <Link className="inv-ok" to={billing.invoice(inv.id)}>
           ✓ Paid · {inv.id}
-        </button>
+        </Link>
       ) : (
-        <Button variant="secondary" className="compact" icon={<Icon name="receipt" />} onClick={sprint2}>
+        <LinkButton variant="secondary" size="sm" icon={<Icon name="receipt" />} to={billing.collect(inv.id)}>
           Collect {lkr(inv.total - paid, true)}
-        </Button>
+        </LinkButton>
       )
     }
     return null
@@ -442,9 +443,7 @@ export default function FrontDeskPage() {
                         <span className={p.due ? 'lu-due' : ''}>
                           {p.due ? `${lkr(p.due, true)} outstanding` : 'No balance due'}
                         </span>
-                        <button type="button" onClick={sprint2}>
-                          Bills
-                        </button>
+                        <Link to={billing.patientBills(p.id)}>Bills</Link>
                       </div>
                     </li>
                   ))}

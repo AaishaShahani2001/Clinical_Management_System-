@@ -1,0 +1,79 @@
+/* Billing counter: work list, shift summary and receipts */
+
+.page-billing-counter .kpi-grid { gap: 16px; }
+
+.page-billing-counter .bs-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.page-billing-counter .bs-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.page-billing-counter .card-head { justify-content: space-between; }
+.page-billing-counter .work-search { width: 230px; }
+
+/* ---------- Work list ---------- */
+.page-billing-counter .w-tabs { display: flex; gap: 4px; padding: 0 12px; border-bottom: 1px solid var(--border); }
+.page-billing-counter .w-tab { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: none; font-weight: 600; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.page-billing-counter .w-tab:hover { color: var(--text); }
+.page-billing-counter .w-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.page-billing-counter .w-tab .cnt { min-width: 22px; height: 20px; padding: 0 7px; border-radius: 999px; background: var(--table-head); color: var(--text-2); font-size: 11px; display: grid; place-items: center; }
+.page-billing-counter .w-tab.active .cnt { background: var(--primary-soft); color: var(--primary); }
+.page-billing-counter .w-tab .cnt.red { background: var(--danger-soft); color: var(--danger); }
+
+.page-billing-counter .work { list-style: none; max-height: 640px; overflow-y: auto; }
+.page-billing-counter .w-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.page-billing-counter .w-item:last-child { border-bottom: 0; }
+.page-billing-counter .w-item.new td, .page-billing-counter .w-item.new { animation: flash 1.8s ease-out; }
+.page-billing-counter .w-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.page-billing-counter .w-who .avatar { width: 38px; height: 38px; }
+.page-billing-counter .w-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-billing-counter .w-meta { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-billing-counter .w-meta a { color: var(--primary); font-weight: 600; }
+.page-billing-counter .w-meta a:hover { text-decoration: underline; }
+.page-billing-counter .w-meta .late { color: var(--danger); font-weight: 600; }
+.page-billing-counter .w-amount { text-align: right; }
+.page-billing-counter .w-amount strong { display: block; font-size: 15px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-billing-counter .w-amount span { font-size: 12px; color: var(--text-3); white-space: nowrap; }
+.page-billing-counter .w-amount.due strong { color: var(--danger); }
+.page-billing-counter .w-actions { display: flex; gap: 6px; align-items: center; }
+.page-billing-counter .work-empty { padding: 48px 20px; text-align: center; color: var(--text-2); }
+.page-billing-counter .work-empty strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+.page-billing-counter .work-foot { padding: 12px 18px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-2); display: flex; justify-content: space-between; }
+.page-billing-counter .work-foot strong { color: var(--text); }
+
+/* ---------- Shift ---------- */
+.page-billing-counter .shift-total { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.page-billing-counter .shift-total span { color: var(--text-2); font-size: 13px; }
+.page-billing-counter .shift-total strong { font-size: 22px; }
+.page-billing-counter .by-method { list-style: none; padding: 10px 0; }
+.page-billing-counter .by-method li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+.page-billing-counter .by-method li span:first-child { color: var(--text-2); }
+.page-billing-counter .by-method li em { font-style: normal; color: var(--text-3); margin-left: 4px; }
+.page-billing-counter .by-method li strong { font-variant-numeric: tabular-nums; }
+.page-billing-counter .drawer { padding: 12px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); margin-bottom: 14px; }
+.page-billing-counter .drawer-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; color: var(--text-2); }
+.page-billing-counter .drawer-row label { font-size: 13px; }
+.page-billing-counter .drawer-row.total { margin-top: 6px; padding-top: 10px; border-top: 1px dashed var(--border-strong); color: var(--text); font-weight: 600; }
+.page-billing-counter .drawer-row.total strong { font-size: 16px; }
+
+/* ---------- Receipts ---------- */
+.page-billing-counter .receipts { list-style: none; }
+.page-billing-counter .receipts li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 16px; border-top: 1px solid var(--border); font-size: 13px; }
+.page-billing-counter .receipts li:first-child { border-top: 0; }
+.page-billing-counter .r-main { min-width: 0; }
+.page-billing-counter .r-main strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-billing-counter .r-main span { font-size: 12px; color: var(--text-2); }
+.page-billing-counter .r-amt { text-align: right; white-space: nowrap; font-weight: 700; }
+.page-billing-counter .r-amt span { display: block; font-size: 11px; color: var(--text-3); font-weight: 500; }
+.page-billing-counter .receipts .r-empty { justify-content: center; color: var(--text-3); padding: 24px 16px; }
+.page-billing-counter .receipts .r-more { justify-content: center; }
+.page-billing-counter .receipts .r-more a { color: var(--primary); font-weight: 600; }
+
+@media (max-width: 1100px) {
+  .page-billing-counter .bs-layout { grid-template-columns: 1fr; }
+}
+
+@keyframes flash { from { background: #dcfce7; } }
+
+.page-billing-counter .bs-layout > .card .card-head { flex-wrap: wrap; }
+.page-billing-counter .bs-side .card-head { flex-wrap: nowrap; justify-content: flex-start; }
+.page-billing-counter .drawer-row strong, .page-billing-counter .drawer-row span:last-child { white-space: nowrap; }
+.page-billing-counter .drawer-row > div { width: 110px; }
+@media (max-width: 640px) { .page-billing-counter .w-item { grid-template-columns: minmax(0, 1fr) auto; } }
+@media (max-width: 1100px) { .page-billing-counter .bs-layout { grid-template-columns: minmax(0, 1fr); } }

@@ -1,0 +1,71 @@
+/* Generate invoice: form steps and live preview */
+
+.page-generate-invoice .gi-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.page-generate-invoice .gi-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.page-generate-invoice .step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; }
+.page-generate-invoice .seg { margin-left: auto; display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.page-generate-invoice .seg button { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font-weight: 600; font-size: 13px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.page-generate-invoice .seg button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1); }
+
+.page-generate-invoice .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+.page-generate-invoice .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px 18px; margin-top: 16px; }
+.page-generate-invoice .grid-2 .full { grid-column: span 2; }
+
+/* Selected visit */
+.page-generate-invoice .visit-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 16px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); }
+.page-generate-invoice .visit-strip .d-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-generate-invoice .visit-strip .sub { font-size: 12px; color: var(--text-2); }
+.page-generate-invoice .inv-link { color: var(--primary); font-weight: 600; }
+.page-generate-invoice .inv-link:hover { text-decoration: underline; }
+.page-generate-invoice .already { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--warning-soft); border: 1px solid #fde68a; color: #92400e; font-size: 13px; margin-bottom: 14px; }
+
+/* Items */
+.page-generate-invoice .items-table { width: 100%; border-collapse: collapse; }
+.page-generate-invoice .items-table th { height: 40px; padding: 0 12px; background: var(--table-head); text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.page-generate-invoice .items-table th:first-child, .page-generate-invoice .items-table td:first-child { padding-left: 22px; }
+.page-generate-invoice .items-table td { padding: 8px 12px; border-top: 1px solid var(--border); vertical-align: middle; }
+.page-generate-invoice .items-table .amount { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-generate-invoice .item-tag { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--text-3); }
+.page-generate-invoice .add-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--border); }
+.page-generate-invoice .add-row .error-text { flex-basis: 100%; margin: 0; }
+
+/* Payment */
+.page-generate-invoice .pay-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+.page-generate-invoice .pay-option { display: flex; align-items: flex-start; gap: 10px; padding: 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); cursor: pointer; }
+.page-generate-invoice .pay-option input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); }
+.page-generate-invoice .pay-option strong { display: block; font-weight: 600; }
+.page-generate-invoice .pay-option span span { font-size: 12px; color: var(--text-2); }
+.page-generate-invoice .pay-option.checked { border-color: var(--primary); background: var(--primary-soft); }
+
+.page-generate-invoice .action-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: rgba(255, 255, 255, 0.96); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06); }
+.page-generate-invoice .action-total { margin-right: auto; color: var(--text-2); font-size: 13px; }
+.page-generate-invoice .action-total strong { color: var(--text); font-size: 16px; margin-left: 6px; }
+
+/* ---------- Invoice preview ---------- */
+.page-generate-invoice .preview-col { position: sticky; top: calc(var(--navbar-h) + 20px); }
+.page-generate-invoice .preview-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); margin-bottom: 8px; }
+
+/* Success popup */
+.page-generate-invoice .done-icon { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; }
+.page-generate-invoice .done-body { text-align: center; }
+.page-generate-invoice .done-body h2 { font-size: 18px; }
+.page-generate-invoice .done-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; text-align: left; }
+.page-generate-invoice .done-sum > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
+@media (max-width: 1280px) {
+  .page-generate-invoice .gi-layout { grid-template-columns: 1fr; }
+  .page-generate-invoice .preview-col { position: static; }
+}
+
+.page-generate-invoice .add-select { width: 340px; max-width: 100%; }
+.page-generate-invoice .add-row .error-text { flex-basis: 100%; margin: 0; }
+.page-generate-invoice .items-scroll { overflow-x: auto; }
+.page-generate-invoice .items-table { min-width: 540px; table-layout: fixed; }
+.page-generate-invoice .items-table td { padding-left: 8px; padding-right: 8px; }
+@media (max-width: 640px) {
+  .page-generate-invoice .grid-2, .page-generate-invoice .grid-3, .page-generate-invoice .pay-options { grid-template-columns: minmax(0, 1fr); }
+  .page-generate-invoice .visit-strip { grid-template-columns: 1fr 1fr; }
+  .page-generate-invoice .span-2 { grid-column: auto; }
+}
+@media (max-width: 640px) { .page-generate-invoice .action-bar { flex-wrap: wrap; } .page-generate-invoice .action-total { flex-basis: 100%; } }

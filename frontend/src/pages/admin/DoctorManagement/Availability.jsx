@@ -711,7 +711,7 @@ function ConflictModal({ title, conflicts, note, cancelText, confirmText, onClos
             <span>
               <strong>{a.patientName}</strong> · {formatDate(a.date)}, {formatTime(a.time)}
             </span>
-            <Link to={`/admin/appointments/${encodeURIComponent(a.id)}`}>Open {a.id}</Link>
+            <Link to={`/admin/appointments/${encodeURIComponent(a.id)}/reschedule`}>Reschedule {a.id}</Link>
           </li>
         ))}
         {conflicts.length > 4 && (

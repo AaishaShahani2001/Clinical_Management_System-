@@ -1,0 +1,12 @@
+/* "Record Payment" popup */
+
+/* ---------- "Record Payment" popup ---------- */
+.clinic .rp-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.clinic .rp-summary > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+.clinic .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.clinic .quick-amounts { display: flex; gap: 6px; margin-top: 8px; }
+.clinic .quick-amounts button { height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+.clinic .quick-amounts button:hover { border-color: var(--primary); color: var(--primary); }
+
+.clinic .rp-summary { margin-top: 14px; }
+@media (max-width: 640px) { .clinic .rp-grid, .clinic .rp-summary { grid-template-columns: minmax(0, 1fr); } }

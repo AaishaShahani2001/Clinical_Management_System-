@@ -7,11 +7,37 @@
 import { addDays, dayKey, fromMinutes, todayISO, toMinutes } from '../../utils/format.js'
 
 export const PAYMENT_METHODS = ['Cash', 'Card', 'Online Transfer', 'Insurance']
-const SERVICE_CHARGE = 350 // clinic service charge added to every invoice
-const PAYMENT_TERMS_DAYS = 7
+export const SERVICE_CHARGE = 350 // clinic service charge added to every invoice
+export const PAYMENT_TERMS_DAYS = 7
+
+export const INVOICE_STATUS = {
+  Paid: { color: '#15803d' },
+  'Partially Paid': { color: '#b45309' },
+  Unpaid: { color: '#1d4ed8' },
+  Overdue: { color: '#b91c1c' },
+}
+export const INVOICE_STATUSES = Object.keys(INVOICE_STATUS)
+
+/* What the "reference" field means for each payment method. */
+export const PAYMENT_REF = {
+  Cash: { label: 'Receipt / note', hint: 'Optional', required: false, ph: 'Optional' },
+  Card: { label: 'Card (last 4 digits)', hint: 'From the card machine slip', required: true, ph: 'e.g. 4821' },
+  'Online Transfer': {
+    label: 'Transaction ID',
+    hint: 'From the bank transfer',
+    required: true,
+    ph: 'e.g. TRX582910',
+  },
+  Insurance: {
+    label: 'Insurance claim no.',
+    hint: 'Provider and claim number',
+    required: true,
+    ph: 'e.g. AIA claim 48211',
+  },
+}
 
 /* Tests and procedures that can be added to an invoice, per specialization. */
-const BILLING_SERVICES = {
+export const BILLING_SERVICES = {
   Cardiology: [
     ['ECG', 1500],
     ['Echocardiogram', 6500],
@@ -43,11 +69,30 @@ export function lkr(n, short) {
   return `LKR ${Number(n || 0).toLocaleString('en-LK', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
 }
 
+/* "3,500.00", for tables and invoices that already say LKR */
+export function money(n) {
+  return Number(n || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+/* Amounts are kept to whole cents, so 0.1 + 0.2 style rounding errors never leave a tiny balance. */
+export function roundMoney(n) {
+  return Math.round((Number(n) || 0) * 100) / 100
+}
+
+/* More than zero, with at most two decimals */
+export function isMoneyAmount(n) {
+  return n > 0 && Math.abs(n - roundMoney(n)) < 1e-9
+}
+
+export function balanceDue(inv, paid) {
+  return Math.max(0, roundMoney(inv.total - (paid || 0)))
+}
+
 /* Sum of payments per invoice id. */
 export function paidByInvoice(payments) {
   const map = {}
   payments.forEach((p) => {
-    map[p.invoiceId] = (map[p.invoiceId] || 0) + p.amount
+    map[p.invoiceId] = roundMoney((map[p.invoiceId] || 0) + p.amount)
   })
   return map
 }

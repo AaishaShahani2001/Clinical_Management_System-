@@ -1,0 +1,63 @@
+/* Payment recording and history */
+
+.page-payment-history .ph-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.page-payment-history .rec-col { position: sticky; top: calc(var(--navbar-h) + 20px); }
+
+/* ---------- Method tabs ---------- */
+.page-payment-history .method-tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.page-payment-history .m-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 12px 10px; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; white-space: nowrap; }
+.page-payment-history .m-tab .t-name { font-weight: 600; color: var(--text-2); }
+.page-payment-history .m-tab .t-sum { font-size: 12px; color: var(--text-3); }
+.page-payment-history .m-tab:hover .t-name { color: var(--text); }
+.page-payment-history .m-tab.active { border-bottom-color: var(--primary); }
+.page-payment-history .m-tab.active .t-name { color: var(--primary); }
+
+.page-payment-history .filters { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 20px; border-bottom: 1px solid var(--border); }
+
+/* ---------- Table ---------- */
+.page-payment-history .rc-id { font-weight: 600; white-space: nowrap; }
+.page-payment-history .inv-link { color: var(--primary); font-weight: 600; white-space: nowrap; }
+.page-payment-history .inv-link:hover { text-decoration: underline; }
+.page-payment-history .method { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; white-space: nowrap; }
+.page-payment-history .method .icon { width: 15px; height: 15px; color: var(--text-3); }
+.page-payment-history .ref { font-size: 12px; color: var(--text-3); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-payment-history .money { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-payment-history .settled { color: var(--success); font-weight: 600; }
+
+/* ---------- Record form ---------- */
+.page-payment-history .rec-card .card-body { display: flex; flex-direction: column; gap: 16px; }
+.page-payment-history .inv-box { padding: 12px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); font-size: 13px; }
+.page-payment-history .inv-box .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.page-payment-history .inv-box .who { font-weight: 600; }
+.page-payment-history .inv-box .row { display: flex; justify-content: space-between; padding: 2px 0; color: var(--text-2); }
+.page-payment-history .inv-box .row strong { color: var(--text); }
+.page-payment-history .inv-box .row.bal strong { color: var(--danger); }
+.page-payment-history .inv-box .bar { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; margin: 8px 0 6px; }
+.page-payment-history .inv-box .bar div { height: 100%; background: var(--success); border-radius: 999px; }
+.page-payment-history .quick { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.page-payment-history .quick button { height: 28px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; font-size: 12px; font-weight: 600; color: var(--text-2); cursor: pointer; }
+.page-payment-history .quick button:hover { border-color: var(--primary); color: var(--primary); }
+.page-payment-history .method-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.page-payment-history .method-pick button { height: 40px; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-weight: 600; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.page-payment-history .method-pick button .icon { width: 15px; height: 15px; }
+.page-payment-history .method-pick button:hover { border-color: var(--primary); }
+.page-payment-history .method-pick button.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+
+/* Receipt popup */
+.page-payment-history .rcp-amount { text-align: center; margin: 18px 0; }
+.page-payment-history .rcp-amount .v { font-size: 26px; font-weight: 800; }
+.page-payment-history .rcp-amount .l { color: var(--text-2); font-size: 12px; }
+.page-payment-history .rcp-rows div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+.page-payment-history .rcp-rows span:first-child { color: var(--text-2); }
+.page-payment-history .rcp-rows span:last-child { font-weight: 600; text-align: right; }
+
+@media (max-width: 1280px) {
+  .page-payment-history .ph-layout { grid-template-columns: 1fr; }
+  .page-payment-history .rec-col { position: static; }
+}
+
+.page-payment-history .table-body { padding: 16px 20px 20px; }
+.page-payment-history .wrap-cell { white-space: normal; }
+.page-payment-history tr.new td { animation: flash 2s ease-out; }
+.page-payment-history .pick-label { margin-bottom: 6px; font-size: 13px; font-weight: 500; }
+@keyframes flash { from { background: #dcfce7; } }

@@ -10,6 +10,8 @@ export default function useAppointmentPaths() {
     isAdmin,
     list,
     book: `${list}/new`,
+    schedule: `${list}/schedule`,
+    reschedule: (id) => `${list}/${encodeURIComponent(id)}/reschedule`,
     details: (id) => `${list}/${encodeURIComponent(id)}`,
   }
 }
