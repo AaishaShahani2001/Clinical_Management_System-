@@ -14,6 +14,8 @@ import RoleDetails from '../pages/admin/RoleManagement/RoleDetails.jsx'
 import RoleAssignedStaff from '../pages/admin/RoleManagement/RoleAssignedStaff.jsx'
 import PatientList from '../pages/admin/PatientManagement/PatientList.jsx'
 import PatientProfile from '../pages/admin/PatientManagement/PatientProfile.jsx'
+import AuditHistory from '../pages/admin/AuditManagement/AuditHistory.jsx'
+import AuditLogs from '../pages/admin/AuditManagement/AuditLogs.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
 import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
 import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
@@ -25,7 +27,7 @@ import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 const adminSections = flattenAdminNavigation().filter(
-  (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients',
+  (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients' && item.to !== '/admin/audit' && item.to !== '/admin/audit/logs',
 )
 
 function toAdminChildPath(path) {
@@ -87,6 +89,8 @@ function AppRoutes() {
             <Route path=":userId/edit" element={<UserForm />} />
             <Route path=":userId" element={<UserDetails />} />
           </Route>
+          <Route path="audit/logs" element={<AuditLogs />} />
+          <Route path="audit" element={<AuditHistory />} />
           <Route path="patients" element={<PatientList />} />
           <Route path="patients/:patientId" element={<PatientProfile />} />
           <Route path="roles" element={<RoleManagementLayout />}>

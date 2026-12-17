@@ -1,9 +1,12 @@
-import { NavLink } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 import {
   BarChart3,
   CalendarDays,
+  ChevronDown,
   CreditCard,
   FileText,
+  History,
   LayoutDashboard,
   PanelLeftClose,
   Plus,
@@ -27,10 +30,13 @@ const icons = {
   '/admin/billing': CreditCard,
   '/admin/settings': Settings,
   '/admin/reports': BarChart3,
-  '/admin/audit': ScrollText,
+  audit: ScrollText,
+  '/admin/audit': History,
+  '/admin/audit/logs': ScrollText,
 }
 
 export default function Sidebar({ collapsed, admin, onCollapse, onNavigate }) {
+  const { pathname } = useLocation()
   return (
     <aside
       className={`flex h-full shrink-0 flex-col border-r border-divider bg-white ${
@@ -58,31 +64,14 @@ export default function Sidebar({ collapsed, admin, onCollapse, onNavigate }) {
               </p>
             )}
             <ul className="flex flex-col gap-1">
-              {group.items.map((item) => {
-                const Icon = icons[item.to] ?? LayoutDashboard
-                return (
-                  <li key={item.to}>
-                    <NavLink
-                      to={item.to}
-                      end={item.end}
-                      title={item.label}
-                      onClick={onNavigate}
-                      className={({ isActive }) =>
-                        `flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] leading-5 font-medium transition-colors ${
-                          collapsed ? 'justify-center' : ''
-                        } ${
-                          isActive
-                            ? 'bg-primary text-white'
-                            : 'text-body-text hover:bg-table-header'
-                        }`
-                      }
-                    >
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      {!collapsed && <span className="truncate">{item.label}</span>}
-                    </NavLink>
-                  </li>
-                )
-              })}
+              {group.items.map((item) => (
+                <SidebarEntry
+                  key={`${item.to || item.label}-${pathname}`}
+                  item={item}
+                  collapsed={collapsed}
+                  onNavigate={onNavigate}
+                />
+              ))}
             </ul>
           </div>
         ))}
@@ -112,6 +101,84 @@ export default function Sidebar({ collapsed, admin, onCollapse, onNavigate }) {
         </div>
       </div>
     </aside>
+  )
+}
+
+function childIsCurrent(pathname, to) {
+  return pathname === to || pathname.startsWith(`${to}/`)
+}
+
+function SidebarEntry({ item, collapsed, onNavigate }) {
+  const { pathname } = useLocation()
+  const childActive = item.children?.some((child) => childIsCurrent(pathname, child.to))
+  const [open, setOpen] = useState(childActive)
+
+  if (!item.children?.length) {
+    const Icon = icons[item.to] ?? LayoutDashboard
+    return (
+      <li>
+        <NavLink
+          to={item.to}
+          end={item.end}
+          title={item.label}
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            `flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] leading-5 font-medium transition-colors ${
+              collapsed ? 'justify-center' : ''
+            } ${isActive ? 'bg-primary text-white' : 'text-body-text hover:bg-table-header'}`
+          }
+        >
+          <Icon aria-hidden="true" className="size-4 shrink-0" />
+          {!collapsed && <span className="truncate">{item.label}</span>}
+        </NavLink>
+      </li>
+    )
+  }
+
+  const Icon = icons[item.icon] ?? ScrollText
+  return (
+    <li>
+      <button
+        type="button"
+        aria-expanded={open}
+        title={item.label}
+        onClick={() => setOpen((current) => !current)}
+        className={`flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] leading-5 font-medium transition-colors ${
+          collapsed ? 'justify-center' : ''
+        } ${childActive ? 'bg-primary-light text-primary' : 'text-body-text hover:bg-table-header'}`}
+      >
+        <Icon aria-hidden="true" className="size-4 shrink-0" />
+        {!collapsed && <span className="min-w-0 flex-1 truncate text-left">{item.label}</span>}
+        {!collapsed && (
+          <ChevronDown aria-hidden="true" className={`size-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
+        )}
+      </button>
+      {open && (
+        <ul className={`mt-1 flex flex-col gap-1 ${collapsed ? '' : 'ml-4 border-l border-divider pl-2'}`}>
+          {item.children.map((child) => {
+            const ChildIcon = icons[child.to] ?? ScrollText
+            return (
+              <li key={child.to}>
+                <NavLink
+                  to={child.to}
+                  end
+                  title={child.label}
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-[13px] leading-5 font-medium transition-colors ${
+                      collapsed ? 'justify-center' : ''
+                    } ${isActive ? 'bg-primary text-white' : 'text-body-text hover:bg-table-header'}`
+                  }
+                >
+                  <ChildIcon aria-hidden="true" className="size-4 shrink-0" />
+                  {!collapsed && <span className="truncate">{child.label}</span>}
+                </NavLink>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </li>
   )
 }
 
