@@ -268,6 +268,16 @@ export default function AppointmentList() {
               </Button>
             )}
             <ActionButton action="view" label={`Open ${a.id}`} onClick={() => navigate(paths.details(a.id))} />
+            {OPEN_STATUSES.includes(a.status) && (
+              <Button
+                variant="secondary"
+                className="size-9! p-0!"
+                icon={<Icon name="calendarClock" />}
+                aria-label={`Reschedule ${a.id}`}
+                title="Reschedule appointment"
+                onClick={() => navigate(paths.reschedule(a.id))}
+              />
+            )}
             {apptNextActions(a).includes('Cancelled') && (
               <Button
                 variant="secondary"
@@ -294,6 +304,9 @@ export default function AppointmentList() {
           <Button variant="secondary" icon={<Icon name="download" />} onClick={exportCsv}>
             Export CSV
           </Button>
+          <LinkButton variant="secondary" to={paths.schedule} icon={<Icon name="calendar" />}>
+            Calendar View
+          </LinkButton>
           <LinkButton to={paths.book} icon={<Icon name="calendarPlus" />}>
             Book Appointment
           </LinkButton>

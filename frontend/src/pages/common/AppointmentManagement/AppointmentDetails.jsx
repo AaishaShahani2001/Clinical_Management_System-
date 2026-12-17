@@ -2,7 +2,7 @@
    Shared by the admin and receptionist portals. */
 
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import Button from '../../../components/common/Button.jsx'
 import EmptyState from '../../../components/common/EmptyState.jsx'
 import AppointmentStatusBadge from '../../../components/project-specific/AppointmentStatusBadge.jsx'
@@ -19,9 +19,9 @@ import {
 } from '../../../features/other-modules/appointmentStatus.js'
 import { loadData } from '../../../features/other-modules/clinicData.js'
 import useAppointmentPaths from '../../../hooks/useAppointmentPaths.js'
+import useBillingPaths from '../../../hooks/useBillingPaths.js'
 import useAppointmentStatus from '../../../hooks/useAppointmentStatus.jsx'
 import { formatDate, formatPhone, formatStamp, formatTime, initials, todayISO } from '../../../utils/format.js'
-import { sprint2 } from '../../../utils/showToast.jsx'
 
 const stepTone1 = {
   done: 'before:bg-success',
@@ -55,6 +55,8 @@ function Item({ label, children, full }) {
 export default function AppointmentDetails() {
   const { appointmentId } = useParams()
   const paths = useAppointmentPaths()
+  const billing = useBillingPaths()
+  const navigate = useNavigate()
   const [doctors] = useState(() => loadData('doctors'))
   const [invoices, setInvoices] = useState(() => loadData('invoices'))
   const [appointments, setAppointments] = useState(() => loadData('appointments'))
@@ -115,9 +117,9 @@ export default function AppointmentDetails() {
   if (next.includes('No Show')) actions.push(btn('No Show'))
   if (OPEN_STATUSES.includes(s)) {
     actions.push(
-      <Button key="reschedule" variant="secondary" icon={<Icon name="calendarClock" />} onClick={sprint2}>
+      <LinkButton key="reschedule" variant="secondary" icon={<Icon name="calendarClock" />} to={paths.reschedule(a.id)}>
         Reschedule
-      </Button>,
+      </LinkButton>,
       btn('Cancelled'),
     )
   }
@@ -125,9 +127,9 @@ export default function AppointmentDetails() {
     const inv = s === 'Completed' && invoices.find((i) => i.appointmentId === a.id)
     if (inv) {
       actions.push(
-        <Button key="inv" variant="secondary" icon={<Icon name="checkCircle" />} onClick={sprint2}>
+        <LinkButton key="inv" variant="secondary" icon={<Icon name="checkCircle" />} to={billing.invoice(inv.id)}>
           Invoiced · {inv.id}
-        </Button>,
+        </LinkButton>,
       )
     } else {
       actions.push(
@@ -137,7 +139,7 @@ export default function AppointmentDetails() {
           icon={<Icon name="fileText" />}
           disabled={s !== 'Completed'}
           title={s === 'Completed' ? undefined : 'Available after the visit is completed'}
-          onClick={sprint2}
+          onClick={() => navigate(billing.billVisit(a.id))}
         >
           Generate Invoice
         </Button>,

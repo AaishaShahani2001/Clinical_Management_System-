@@ -32,7 +32,7 @@ import {
   todayISO,
   toMinutes,
 } from '../../../utils/format.js'
-import { showToast, sprint2 } from '../../../utils/showToast.jsx'
+import { showToast } from '../../../utils/showToast.jsx'
 
 const kpiTone = {
   blue: 'bg-[#EFF6FF] text-primary',
@@ -516,9 +516,12 @@ export default function Dashboard() {
     </Link>
   )
   const invLink = (id) => (
-    <button type="button" className="font-semibold! text-primary hover:underline" onClick={sprint2}>
+    <Link
+      to={`/admin/billing/invoices/${encodeURIComponent(id)}`}
+      className="font-semibold text-primary hover:underline"
+    >
       {id}
-    </button>
+    </Link>
   )
   const events = []
   appointments.forEach((a) => {
@@ -602,6 +605,7 @@ export default function Dashboard() {
       n: overdueInv.length,
       title: 'Overdue invoices',
       sub: overdueInv.length ? `${lkr(overdueAmt, true)} past the due date` : 'Every invoice is within its terms',
+      to: '/admin/billing/history?status=Overdue',
     },
     {
       cls: 'amber',
@@ -609,6 +613,7 @@ export default function Dashboard() {
       n: toBill.length,
       title: 'Visits waiting to be billed',
       sub: toBill.length ? 'Completed visits with no invoice' : 'All completed visits are billed',
+      to: '/admin/billing/counter',
     },
     {
       cls: 'violet',
@@ -916,22 +921,12 @@ export default function Dashboard() {
               )
               return (
                 <li key={x.title}>
-                  {x.to ? (
-                    <Link
-                      to={x.to}
-                      className={`flex items-center gap-3 px-2.5 py-3 rounded-[6px] hover:bg-app-background ${x.n ? '' : 'opacity-60'}`}
-                    >
-                      {inner}
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={sprint2}
-                      className={`flex w-full items-center text-left gap-3 px-2.5 py-3 rounded-[6px] hover:bg-app-background ${x.n ? '' : 'opacity-60'}`}
-                    >
-                      {inner}
-                    </button>
-                  )}
+                  <Link
+                    to={x.to}
+                    className={`flex items-center gap-3 px-2.5 py-3 rounded-[6px] hover:bg-app-background ${x.n ? '' : 'opacity-60'}`}
+                  >
+                    {inner}
+                  </Link>
                 </li>
               )
             })}

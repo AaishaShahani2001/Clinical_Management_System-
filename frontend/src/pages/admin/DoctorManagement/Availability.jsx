@@ -755,10 +755,10 @@ function ConflictModal({ title, conflicts, note, cancelText, confirmText, onClos
               <strong>{a.patientName}</strong> · {formatDate(a.date)}, {formatTime(a.time)}
             </span>
             <Link
-              to={`/admin/appointments/${encodeURIComponent(a.id)}`}
+              to={`/admin/appointments/${encodeURIComponent(a.id)}/reschedule`}
               className="text-primary font-semibold whitespace-nowrap hover:underline"
             >
-              Open {a.id}
+              Reschedule {a.id}
             </Link>
           </li>
         ))}

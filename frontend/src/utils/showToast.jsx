@@ -16,8 +16,3 @@ export function showToast(message, type = 'success') {
   mountContainer()
   toast(message, { type })
 }
-
-/** For buttons whose screen is built in Sprint 2. */
-export function sprint2() {
-  showToast('This screen is part of Sprint 2.', 'info')
-}

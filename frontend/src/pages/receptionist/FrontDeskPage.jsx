@@ -17,6 +17,7 @@ import { CLINIC, defaultSchedule, loadData } from '../../features/other-modules/
 import useAppointmentPaths from '../../hooks/useAppointmentPaths.js'
 import useAppointmentStatus from '../../hooks/useAppointmentStatus.jsx'
 import useAuth from '../../hooks/useAuth.js'
+import useBillingPaths from '../../hooks/useBillingPaths.js'
 import {
   dayKey,
   formatDate,
@@ -28,7 +29,6 @@ import {
   todayISO,
   toMinutes,
 } from '../../utils/format.js'
-import { sprint2 } from '../../utils/showToast.jsx'
 
 const dutyTone = { leave: 'text-[#B45309]', done: 'text-muted', later: 'text-primary', in: 'text-success' }
 
@@ -57,6 +57,7 @@ const EMPTY = {
 export default function FrontDeskPage() {
   const { user } = useAuth()
   const paths = useAppointmentPaths()
+  const billing = useBillingPaths()
   const [doctors] = useState(() => loadData('doctors'))
   const [schedules] = useState(() => loadData('schedules'))
   const [appointments, setAppointments] = useState(() => loadData('appointments'))
@@ -197,28 +198,22 @@ export default function FrontDeskPage() {
       const inv = invoiceFor(a)
       if (!inv)
         return (
-          <Button className="h-8! px-2.5! py-0! text-[13px]!" icon={<Icon name="fileText" />} onClick={sprint2}>
+          <LinkButton size="sm" icon={<Icon name="fileText" />} to={billing.billVisit(a.id)}>
             Bill
-          </Button>
+          </LinkButton>
         )
       const paid = paidMap[inv.id] || 0
       return invoiceStatus(inv, paid) === 'Paid' ? (
-        <button
-          type="button"
-          className="text-[12px]! font-semibold! text-success whitespace-nowrap hover:underline"
-          onClick={sprint2}
+        <Link
+          className="text-[12px] font-semibold text-success whitespace-nowrap hover:underline"
+          to={billing.invoice(inv.id)}
         >
           ✓ Paid · {inv.id}
-        </button>
+        </Link>
       ) : (
-        <Button
-          variant="secondary"
-          className="h-8! px-2.5! py-0! text-[13px]!"
-          icon={<Icon name="receipt" />}
-          onClick={sprint2}
-        >
+        <LinkButton variant="secondary" size="sm" icon={<Icon name="receipt" />} to={billing.collect(inv.id)}>
           Collect {lkr(inv.total - paid, true)}
-        </Button>
+        </LinkButton>
       )
     }
     return null
@@ -483,13 +478,9 @@ export default function FrontDeskPage() {
                         <span className={p.due ? 'text-danger font-semibold' : ''}>
                           {p.due ? `${lkr(p.due, true)} outstanding` : 'No balance due'}
                         </span>
-                        <button
-                          type="button"
-                          className="text-[12px]! font-semibold! text-primary hover:underline"
-                          onClick={sprint2}
-                        >
+                        <Link to={billing.patientBills(p.id)} className="text-primary font-semibold hover:underline">
                           Bills
-                        </button>
+                        </Link>
                       </div>
                     </li>
                   ))}
