@@ -2,11 +2,7 @@ import '@fontsource-variable/inter'
 import { useId } from 'react'
 import { Calendar } from 'lucide-react'
 
-/**
- * Reusable single date picker.
- * onChange receives the ISO date string (YYYY-MM-DD) or empty string.
- * Supports controlled value or uncontrolled defaultValue.
- */
+
 export default function DatePicker({
   id,
   label,

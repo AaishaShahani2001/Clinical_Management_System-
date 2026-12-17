@@ -1,10 +1,7 @@
 import '@fontsource-variable/inter'
 import { FolderOpen, SearchX } from 'lucide-react'
 
-/**
- * Reusable empty state for no-data and no-search-results views.
- * Accepts custom icon, title, description, and action slot via props.
- */
+
 export default function EmptyState({
   variant = 'no-data', // 'no-data' | 'no-results'
   icon,

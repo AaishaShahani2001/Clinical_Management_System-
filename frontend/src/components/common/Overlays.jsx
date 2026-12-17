@@ -3,7 +3,7 @@ import { useId } from "react";
 import { X, AlertTriangle } from "lucide-react";
 import Button from "./Button";
 
-// Reusable Modal
+
 export function Modal({
   isOpen,
   onClose,

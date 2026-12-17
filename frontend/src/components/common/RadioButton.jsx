@@ -1,11 +1,8 @@
 import '@fontsource-variable/inter'
 import { useId } from 'react'
 
-/**
- * Reusable radio button control.
- * onChange receives the radio button's value when selected.
- * Supports controlled checked or uncontrolled defaultChecked.
- */
+
+
 export default function RadioButton({
   id,
   name,

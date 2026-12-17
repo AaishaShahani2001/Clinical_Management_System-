@@ -42,14 +42,7 @@ const statusPresets = {
   'custom-info': { label: 'Custom Info', variant: 'info' },
 }
 
-/**
- * Reusable status badge with configurable label, semantic color, and built-in status presets.
- * status: semantic color ('success' | 'warning' | 'error' | 'info' | 'neutral')
- *         or preset key ('active' | 'inactive' | 'pending' | 'approved' | 'rejected' |
- *         'completed' | 'cancelled' | 'scheduled' | 'on-leave' | 'in-progress' |
- *         'expired' | 'confirmed' | 'unpaid' | 'paid' | 'partial' | 'custom-info')
- * variant: optional semantic color override ('success' | 'warning' | 'error' | 'info' | 'neutral')
- */
+
 export default function StatusBadge({
   label,
   children,

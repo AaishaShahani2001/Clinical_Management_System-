@@ -8,10 +8,6 @@ const variants = {
   success: 'border-transparent bg-[#16A34A] text-[#FFFFFF] enabled:hover:bg-[#15803D]',
 }
 
-/**
- * General-purpose button. The caller supplies content and business behavior.
- * icon: an optional React element, e.g. <Plus />.
- */
 export default function Button({
   children,
   variant = 'primary',

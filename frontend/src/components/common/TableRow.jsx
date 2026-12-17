@@ -1,9 +1,7 @@
 import '@fontsource-variable/inter'
 import TableCell from './TableCell'
 
-/**
- * Reusable table row enforcing the 52px row height standard, #E2E8F0 borders, and #DBEAFE selection tint.
- */
+/
 export default function TableRow({
   row,
   columns = [],

@@ -2,11 +2,7 @@ import '@fontsource-variable/inter'
 import { useEffect, useId, useRef } from 'react'
 import { Check, Minus } from 'lucide-react'
 
-/**
- * Reusable checkbox control.
- * onChange receives the new boolean checked state.
- * Supports controlled checked or uncontrolled defaultChecked, plus indeterminate state.
- */
+
 export default function Checkbox({
   id,
   label,

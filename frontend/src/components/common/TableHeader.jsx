@@ -1,9 +1,7 @@
 import '@fontsource-variable/inter'
 import TableSortControl from './TableSortControl'
 
-/**
- * Reusable table header row with #F1F5F9 surface, #E2E8F0 border, and optional sort controls.
- */
+/
 export default function TableHeader({
   columns = [],
   sortBy = null,

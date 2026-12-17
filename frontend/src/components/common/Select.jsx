@@ -2,12 +2,7 @@ import '@fontsource-variable/inter'
 import { useId } from 'react'
 import { ChevronDown } from 'lucide-react'
 
-/**
- * Reusable dropdown / select field.
- * options: array of strings or { value, label, disabled? } objects.
- * onChange receives the selected value string.
- * Supports controlled value or uncontrolled defaultValue.
- */
+
 export default function Select({
   id,
   label,

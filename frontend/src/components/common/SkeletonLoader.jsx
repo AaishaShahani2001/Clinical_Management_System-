@@ -1,8 +1,6 @@
 import '@fontsource-variable/inter'
 
-/**
- * Reusable skeleton placeholder loader for text, avatars, blocks, cards, and table rows.
- */
+/
 export default function SkeletonLoader({
   variant = 'text', // 'text' | 'circle' | 'rect' | 'card' | 'table-row'
   lines = 3,

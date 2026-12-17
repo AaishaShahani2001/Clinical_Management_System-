@@ -1,10 +1,7 @@
 import '@fontsource-variable/inter'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 
-/**
- * Reusable column sort button for table headers.
- * Toggles between ascending and descending sort directions via onSort.
- */
+
 export default function TableSortControl({
   label,
   active = false,

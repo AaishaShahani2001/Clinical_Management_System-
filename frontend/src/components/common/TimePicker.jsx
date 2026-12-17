@@ -2,11 +2,7 @@ import '@fontsource-variable/inter'
 import { useId } from 'react'
 import { Clock } from 'lucide-react'
 
-/**
- * Reusable time picker.
- * onChange receives the time string (HH:MM or HH:MM:SS) or empty string.
- * Supports controlled value or uncontrolled defaultValue.
- */
+
 export default function TimePicker({
   id,
   label,

@@ -2,11 +2,7 @@ import '@fontsource-variable/inter'
 import { useId, useState } from 'react'
 import { Calendar, ArrowRight } from 'lucide-react'
 
-/**
- * Reusable date range picker (start date to end date).
- * onChange receives { startDate, endDate } with ISO date strings (YYYY-MM-DD).
- * Supports controlled startDate/endDate or uncontrolled defaultStartDate/defaultEndDate.
- */
+
 export default function DateRangePicker({
   id,
   label,

@@ -13,10 +13,7 @@ const variantStyles = {
   light: 'text-[#FFFFFF]',
 }
 
-/**
- * Reusable loading spinner.
- * Supports small, medium, and large sizes, semantic color variants, and optional label text.
- */
+
 export default function Spinner({
   size = 'md',
   variant = 'primary',

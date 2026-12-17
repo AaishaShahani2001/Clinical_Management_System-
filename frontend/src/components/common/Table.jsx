@@ -4,9 +4,7 @@ import TableRow from './TableRow'
 import Spinner from './Spinner'
 import EmptyState from './EmptyState'
 
-/**
- * Reusable data table composing TableHeader, TableRow, Spinner, and EmptyState.
- */
+
 export default function Table({
   columns = [],
   data = [],

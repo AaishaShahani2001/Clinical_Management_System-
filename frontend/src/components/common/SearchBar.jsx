@@ -2,7 +2,6 @@ import '@fontsource-variable/inter'
 import { useRef } from 'react'
 import { Search, X } from 'lucide-react'
 
-/** Controlled search field: the parent owns the value and performs filtering. */
 export default function SearchBar({
   value = '',
   onChange,

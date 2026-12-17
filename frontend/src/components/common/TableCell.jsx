@@ -1,11 +1,8 @@
 import '@fontsource-variable/inter'
 
-/**
- * Reusable table cell with consistent typography, alignment, and #334155 neutral text.
- */
 export default function TableCell({
   children,
-  align = 'left', // 'left' | 'center' | 'right'
+  align = 'left', 
   className = '',
   ...props
 }) {

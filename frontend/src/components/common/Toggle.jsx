@@ -1,11 +1,7 @@
 import '@fontsource-variable/inter'
 import { useId, useState } from 'react'
 
-/**
- * Reusable toggle / switch control.
- * onChange receives the new boolean checked state.
- * Supports controlled checked or uncontrolled defaultChecked.
- */
+
 export default function Toggle({
   id,
   label,

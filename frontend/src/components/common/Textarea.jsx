@@ -7,11 +7,6 @@ const resizeClasses = {
   both: 'resize',
 }
 
-/**
- * Reusable multiline textarea field.
- * onChange receives the string value.
- * Supports controlled value or uncontrolled defaultValue, validation states, and optional character count.
- */
 export default function Textarea({
   id,
   label,
