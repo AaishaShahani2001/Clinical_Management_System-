@@ -27,13 +27,22 @@ export const adminNavigation = [
       { label: 'Billing & Payments', to: '/admin/billing' },
       { label: 'Clinic Settings', to: '/admin/settings' },
       { label: 'Reports & Analytics', to: '/admin/reports' },
-      { label: 'Audit Logs', to: '/admin/audit' },
+      {
+        label: 'Audit Management',
+        icon: 'audit',
+        children: [
+          { label: 'Audit History', to: '/admin/audit' },
+          { label: 'Audit Logs', to: '/admin/audit/logs' },
+        ],
+      },
     ],
   },
 ]
 
 export function flattenAdminNavigation() {
-  return adminNavigation.flatMap((group) => group.items)
+  return adminNavigation.flatMap((group) => group.items.flatMap((item) => (
+    item.children?.length ? item.children : [item]
+  )))
 }
 
 export function findAdminNavItem(pathname) {
