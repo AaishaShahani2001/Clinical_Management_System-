@@ -1,0 +1,122 @@
+/* Shared styles for the doctor, appointment, dashboard and front desk screens.
+   Everything is written under .clinic, so it cannot affect other modules.
+   Colours come from the project tokens in styles/colors.css. */
+
+.clinic {
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-dark);
+  --primary-soft: #eff6ff;
+  --bg: var(--color-app-background);
+  --surface: #ffffff;
+  --border: var(--color-divider);
+  --border-strong: var(--color-input-border);
+  --text: var(--color-body-text);
+  --text-2: var(--color-muted);
+  --text-3: var(--color-muted);
+  --success: var(--color-success);
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: var(--color-danger);
+  --danger-soft: var(--color-danger-light);
+  --table-head: var(--color-table-header);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --input-h: 42px;
+  position: relative;
+  color: var(--text);
+}
+section + .clinic { margin-top: 20px; }
+.clinic .icon { flex-shrink: 0; }
+.clinic .muted { color: var(--text-2); font-weight: 500; }
+.clinic .danger { color: var(--danger); }
+.clinic .link { color: var(--primary); font-weight: 600; }
+.clinic .link:hover { text-decoration: underline; }
+.clinic .req { color: var(--danger); }
+.clinic .error-text { margin-top: 8px; font-size: 13px; color: var(--danger); }
+
+/* ---------- Page header ---------- */
+.clinic .breadcrumb { display: flex; flex-wrap: wrap; margin-bottom: 8px; font-size: 13px; color: var(--text-2); }
+.clinic .breadcrumb .current { color: var(--text); font-weight: 500; }
+.clinic .breadcrumb a:hover { color: var(--primary); }
+.clinic .crumb-sep { margin: 0 6px; color: var(--text-2); }
+.clinic .page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.clinic .page-title { font-size: 24px; font-weight: 600; line-height: 32px; }
+.clinic .page-sub { margin-top: 4px; color: var(--text-2); line-height: 1.6; }
+.clinic .welcome-tag { margin-bottom: 4px; font-size: 13px; font-weight: 600; color: var(--primary); }
+.clinic .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.clinic .module-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.clinic .module-tabs a { padding: 10px 14px; border-bottom: 2px solid transparent; color: var(--text-2); font-weight: 500; white-space: nowrap; }
+.clinic .module-tabs a:hover { color: var(--text); }
+.clinic .module-tabs a.active { border-bottom-color: var(--primary); color: var(--primary); }
+
+/* ---------- Cards ---------- */
+.clinic .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.clinic .card-head { display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.clinic .card-head-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+.clinic .card-title { font-size: 16px; line-height: 24px; font-weight: 500; }
+.clinic .card-sub { font-size: 12px; color: var(--text-2); }
+.clinic .card-body { padding: 20px; }
+.clinic .list-card { padding: 20px; }
+.clinic .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; align-items: start; }
+.clinic .span-2 { grid-column: span 2; }
+
+/* ---------- People ---------- */
+.clinic .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 600; font-size: 13px; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+.clinic .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.clinic .person-name { font-weight: 600; font-size: 14px; }
+.clinic .person-sub { font-size: 12px; color: var(--text-2); }
+
+/* ---------- KPI cards ---------- */
+.clinic .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.clinic .kpi { display: flex; align-items: center; gap: 16px; padding: 20px; }
+.clinic .kpi-icon { width: 44px; height: 44px; border-radius: var(--radius); display: grid; place-items: center; flex-shrink: 0; }
+.clinic .kpi-icon.blue { background: var(--primary-soft); color: var(--primary); }
+.clinic .kpi-icon.green { background: var(--success-soft); color: var(--success); }
+.clinic .kpi-icon.amber { background: var(--warning-soft); color: var(--warning); }
+.clinic .kpi-icon.slate { background: var(--table-head); color: var(--text-2); }
+.clinic .kpi-icon.violet { background: #ede9fe; color: #7c3aed; }
+.clinic .kpi-label { font-size: 13px; color: var(--text-2); font-weight: 500; }
+.clinic .kpi-value { font-size: 24px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.clinic .kpi-value.text { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clinic .kpi-note { font-size: 12px; color: var(--text-2); }
+
+/* ---------- Filters and table cells ---------- */
+.clinic .toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.clinic .toolbar-search { flex: 1 1 240px; width: auto; }
+.clinic .toolbar-sort { margin-left: auto; }
+.clinic .row-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.clinic .sub { font-size: 12px; color: var(--text-2); }
+.clinic .today-pill { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 600; }
+.clinic .icon-only { width: 36px; height: 36px; padding: 0; }
+.clinic .compact { height: 32px; padding: 0 10px; font-size: 13px; }
+.clinic .icon-only.compact { width: 32px; padding: 0; }
+
+.clinic table th,
+.clinic table td { padding-left: 11px; padding-right: 11px; }
+.clinic table td { font-variant-numeric: tabular-nums; }
+
+/* ---------- Appointment popups ---------- */
+.clinic .modal-when { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; color: var(--text-2); }
+.clinic .patient-row { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
+.clinic .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.clinic .detail-grid .full { grid-column: span 2; }
+.clinic .d-label { font-size: 12px; color: var(--text-2); }
+.clinic .d-value { font-weight: 500; margin-top: 2px; }
+.clinic .cancel-summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); font-size: 13px; }
+
+@media (max-width: 1280px) {
+  .clinic .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .clinic .kpi-grid,
+  .clinic .form-grid,
+  .clinic .detail-grid { grid-template-columns: minmax(0, 1fr); }
+  .clinic .span-2,
+  .clinic .detail-grid .full { grid-column: auto; }
+  .clinic .toolbar > * { flex: 1 1 100%; margin-left: 0; }
+  .clinic .list-card,
+  .clinic .card-body { padding: 14px; }
+  .clinic .card-head { flex-wrap: wrap; }
+  .clinic .card-head .flex-1 { flex-basis: 200px; }
+}

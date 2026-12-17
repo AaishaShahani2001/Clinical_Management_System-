@@ -1,0 +1,111 @@
+/* Doctor availability and schedule */
+
+.page-availability .card-head-icon.amber { background: var(--warning-soft); color: var(--warning); }
+
+.page-availability .avail-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
+.page-availability .schedule-area { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.page-availability .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+
+/* ---------- Doctor list ---------- */
+.page-availability .doctor-panel { position: sticky; top: calc(var(--navbar-h) + 28px); }
+.page-availability .doctor-search { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.page-availability .doctor-list { max-height: 640px; overflow-y: auto; padding: 8px; }
+.page-availability .doc-item {
+  width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 1px solid transparent; border-radius: var(--radius-sm); background: none; text-align: left; cursor: pointer;
+}
+.page-availability .doc-item:hover { background: var(--bg); }
+.page-availability .doc-item.active { background: var(--primary-soft); border-color: #bfdbfe; }
+.page-availability .doc-item .person-name, .page-availability .doc-item .person-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-availability .doc-item-meta { margin-left: auto; text-align: right; flex-shrink: 0; }
+.page-availability .doc-days { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+.page-availability .list-empty { padding: 28px 12px; text-align: center; color: var(--text-2); }
+
+/* ---------- Summary ---------- */
+.page-availability .summary-card { display: flex; align-items: center; gap: 24px; padding: 20px 22px; flex-wrap: wrap; }
+.page-availability .summary-person { display: flex; align-items: center; gap: 14px; min-width: 240px; flex: 1; }
+.page-availability .avatar-xl { width: 56px; height: 56px; font-size: 18px; }
+.page-availability .avatar-xl img, .page-availability .doc-item .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.page-availability .summary-name { font-size: 18px; font-weight: 700; }
+.page-availability .summary-stats { display: flex; gap: 10px; }
+.page-availability .stat { min-width: 110px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); }
+.page-availability .stat-label { font-size: 12px; color: var(--text-2); }
+.page-availability .stat-value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.page-availability .slot-select label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
+
+/* ---------- Week table ---------- */
+.page-availability .week-table th, .page-availability .week-table td { padding-left: 8px; padding-right: 8px; }
+.page-availability .week-table th:first-child, .page-availability .week-table td:first-child { padding-left: 16px; }
+.page-availability .week-table th:last-child, .page-availability .week-table td:last-child { padding-right: 16px; }
+.page-availability .week-table td { padding-top: 8px; padding-bottom: 8px; }
+.page-availability .day-cell { display: flex; align-items: center; gap: 8px; min-width: 124px; font-weight: 600; }
+.page-availability .day-cell.off { color: var(--text-3); }
+.page-availability .week-table tr.off td:not(:first-child) { opacity: 0.5; }
+.page-availability .slots-cell { text-align: right; font-weight: 600; white-space: nowrap; }
+.page-availability .slots-cell small { display: block; font-size: 11px; font-weight: 500; color: var(--text-3); }
+.page-availability .day-error td { padding: 0 20px 10px; border-top: 0; height: auto; color: var(--danger); font-size: 12px; }
+
+/* ---------- Leave ---------- */
+.page-availability .leave-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.page-availability .leave-form .error-text { margin-top: -4px; }
+.page-availability .leave-reason-row { display: flex; gap: 10px; }
+.page-availability .leave-list { list-style: none; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+.page-availability .leave-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.page-availability .leave-item.past { opacity: 0.6; }
+.page-availability .leave-dates { font-weight: 600; font-size: 13px; }
+.page-availability .leave-reason { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.page-availability .leave-tag { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.page-availability .leave-tag.now { background: var(--warning-soft); color: var(--warning); }
+.page-availability .leave-tag.upcoming { background: var(--primary-soft); color: var(--primary); }
+.page-availability .leave-tag.past { background: var(--table-head); color: var(--text-2); }
+.page-availability .leave-tag.conflict { background: var(--danger-soft); color: var(--danger); }
+.page-availability .leave-conflict-list { list-style: none; margin: 14px 0; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; }
+.page-availability .leave-conflict-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; font-size: 13px; background: var(--bg); }
+.page-availability .leave-conflict-list li + li { border-top: 1px solid var(--border); }
+.page-availability .leave-conflict-list a { color: var(--primary); font-weight: 600; white-space: nowrap; }
+.page-availability .leave-conflict-list a:hover { text-decoration: underline; }
+.page-availability .leave-conflict-more { justify-content: center !important; color: var(--text-2); font-size: 12px !important; }
+.page-availability .leave-empty { margin-top: 18px; padding: 18px; text-align: center; color: var(--text-3); border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; }
+
+/* ---------- Slot preview ---------- */
+.page-availability .preview-date { width: 160px; height: 38px; }
+.page-availability .preview-title { font-weight: 600; margin-bottom: 12px; }
+.page-availability .preview-title small { font-weight: 500; color: var(--text-2); margin-left: 6px; }
+.page-availability .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; max-height: 260px; overflow-y: auto; }
+.page-availability .slot { height: 34px; display: grid; place-items: center; border: 1px solid #bfdbfe; border-radius: var(--radius-sm); background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; }
+.page-availability .slot.past { border-color: var(--border); background: var(--bg); color: var(--text-3); text-decoration: line-through; }
+.page-availability .slot-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; color: var(--text-2); text-align: center; }
+.page-availability .slot-empty .icon { width: 28px; height: 28px; color: var(--text-3); }
+
+/* ---------- Save bar ---------- */
+.page-availability .save-bar { position: sticky; bottom: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: 14px 22px; }
+.page-availability .save-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.page-availability .save-status.dirty { color: var(--warning); font-weight: 600; }
+.page-availability .save-status .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+@media (max-width: 1350px) {
+  .page-availability .two-col { grid-template-columns: 1fr; }
+}
+@media (max-width: 1100px) {
+  .page-availability .avail-layout { grid-template-columns: 1fr; }
+  .page-availability .doctor-panel { position: static; }
+  .page-availability .doctor-list { max-height: 260px; }
+}
+
+/* Week table: compact time fields so a full week fits beside the doctor list */
+.page-availability .table-wrap { overflow-x: auto; }
+.page-availability .week-table { width: 100%; border-collapse: collapse; }
+.page-availability .week-table th { height: 44px; background: var(--table-head); border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.page-availability .week-table th:last-child { text-align: right; }
+.page-availability .week-table tr + tr td { border-top: 1px solid var(--border); }
+.page-availability .week-table tr.day-error td { border-top: 0; }
+.page-availability .week-table td > div > div { height: 36px; padding: 0 8px; }
+.page-availability .week-table td > div > div > svg { display: none; }
+.page-availability .week-table input { width: 96px; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .page-availability .leave-form { grid-template-columns: minmax(0, 1fr); }
+  .page-availability .summary-person { min-width: 0; }
+  .page-availability .summary-stats, .page-availability .save-bar { flex-wrap: wrap; gap: 10px; }
+  .page-availability .stat { min-width: 90px; }
+}

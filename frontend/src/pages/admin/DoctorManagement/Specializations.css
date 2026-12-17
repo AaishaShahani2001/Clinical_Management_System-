@@ -1,0 +1,35 @@
+/* Doctor specializations */
+
+
+/* Name cell */
+.page-specializations .spec-cell { display: flex; align-items: center; gap: 12px; min-width: 200px; }
+.page-specializations .spec-chip {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: grid; place-items: center; flex-shrink: 0;
+  font-size: 12px; font-weight: 700;
+}
+.page-specializations .spec-name { font-weight: 600; }
+.page-specializations .spec-id { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+.page-specializations .code-pill {
+  display: inline-block; padding: 3px 8px; border-radius: 6px;
+  background: var(--table-head); color: var(--text-2);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; font-weight: 600;
+}
+.page-specializations .desc-cell { max-width: 360px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.page-specializations .doctor-count { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.page-specializations .doctor-count .icon { color: var(--text-3); width: 16px; height: 16px; }
+.page-specializations .doctor-count.zero { color: var(--text-3); font-weight: 500; }
+
+/* Form modal */
+.page-specializations .modal-form { display: flex; flex-direction: column; gap: 18px; }
+.page-specializations .modal-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 16px; }
+
+@media (max-width: 1200px) {
+  .page-specializations .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.page-specializations .status-cell { display: flex; align-items: center; gap: 10px; }
+.page-specializations .status-choice { display: flex; flex-wrap: wrap; gap: 10px 20px; }
+.page-specializations .status-choice legend { margin-bottom: 8px; font-size: 13px; font-weight: 500; }

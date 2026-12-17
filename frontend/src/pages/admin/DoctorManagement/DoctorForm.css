@@ -1,0 +1,75 @@
+/* Add / edit doctor */
+
+
+.page-doctor-form .form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+}
+.page-doctor-form .form-main, .page-doctor-form .form-side { display: flex; flex-direction: column; gap: 20px; }
+.page-doctor-form .form-side { position: sticky; top: calc(var(--navbar-h) + 28px); }
+
+.page-doctor-form .name-row { display: flex; gap: 10px; }
+
+/* Actions bar */
+.page-doctor-form .form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+}
+.page-doctor-form .actions-note { font-size: 13px; color: var(--text-2); }
+
+/* Photo */
+.page-doctor-form .photo-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.page-doctor-form .photo-preview {
+  width: 112px; height: 112px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+  font-size: 34px; font-weight: 700;
+  border: 4px solid #fff; box-shadow: 0 0 0 1px var(--border);
+  overflow: hidden; margin-bottom: 14px;
+}
+.page-doctor-form .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.page-doctor-form .photo-title { font-weight: 600; }
+.page-doctor-form .photo-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+/* Status radio cards */
+.page-doctor-form .status-options { display: flex; flex-direction: column; gap: 10px; }
+.page-doctor-form .status-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.page-doctor-form .status-option:hover { background: var(--bg); }
+.page-doctor-form .status-option input { width: 16px; height: 16px; accent-color: var(--primary); }
+.page-doctor-form .status-option span { display: flex; flex-direction: column; }
+.page-doctor-form .status-option strong { font-size: 13px; font-weight: 600; }
+.page-doctor-form .status-option small { font-size: 12px; color: var(--text-2); }
+.page-doctor-form .status-option:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+
+/* Preview */
+.page-doctor-form .preview-person { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+.page-doctor-form .avatar-lg { width: 48px; height: 48px; font-size: 16px; }
+.page-doctor-form .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+.page-doctor-form .preview-person .person-name, .page-doctor-form .preview-person .person-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-doctor-form .preview-list { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; }
+.page-doctor-form .preview-list div { display: flex; justify-content: space-between; align-items: center; }
+.page-doctor-form .preview-list dt { color: var(--text-2); font-size: 13px; }
+.page-doctor-form .preview-list dd { font-weight: 600; font-size: 13px; }
+
+/* Not-found state (edit with an unknown ID) */
+
+@media (max-width: 1280px) {
+  .page-doctor-form .form-layout { grid-template-columns: 1fr; }
+  .page-doctor-form .form-side { position: static; order: -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .page-doctor-form .form-side { grid-template-columns: 1fr; }
+  .page-doctor-form .form-grid { grid-template-columns: 1fr; }
+  .page-doctor-form .span-2 { grid-column: auto; }
+}
+
+.page-doctor-form .photo-card .hint { font-size: 12px; color: var(--text-2); }

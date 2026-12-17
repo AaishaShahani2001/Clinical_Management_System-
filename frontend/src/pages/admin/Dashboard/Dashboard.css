@@ -1,0 +1,114 @@
+/* Admin dashboard KPI cards, charts and activity */
+
+/* ---------- Period switch (segmented control) ---------- */
+.page-admin-dashboard .seg { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }
+.page-admin-dashboard .seg button { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.page-admin-dashboard .seg button:hover { color: var(--text); background: var(--bg); }
+.page-admin-dashboard .seg button.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.page-admin-dashboard .seg.sm button { height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* ---------- KPI cards ---------- */
+.page-admin-dashboard .kpi { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 18px 20px; }
+.page-admin-dashboard .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.page-admin-dashboard .kpi-top .kpi-label { font-weight: 500; }
+.page-admin-dashboard .kpi .kpi-icon { width: 38px; height: 38px; border-radius: var(--radius-sm); }
+.page-admin-dashboard .kpi .kpi-value { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 0; }
+.page-admin-dashboard .kpi .kpi-note { margin-top: 6px; }
+.page-admin-dashboard .kpi .kpi-meter { margin-top: auto; }
+.page-admin-dashboard .kpi .kpi-note + .kpi-meter { margin-top: 10px; }
+.page-admin-dashboard .kpi-icon.red { background: var(--danger-soft); color: var(--danger); }
+.page-admin-dashboard .kpi-icon.violet { background: #f5f3ff; color: #7c3aed; }
+.page-admin-dashboard .kpi-icon.cyan { background: #ecfeff; color: #0891b2; }
+.page-admin-dashboard .kpi-value { font-variant-numeric: tabular-nums; }
+.page-admin-dashboard .kpi-note { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.page-admin-dashboard .trend { display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.page-admin-dashboard .trend.up { background: var(--success-soft); color: var(--success); }
+.page-admin-dashboard .trend.down { background: var(--danger-soft); color: var(--danger); }
+.page-admin-dashboard .trend.flat { background: var(--table-head); color: var(--text-2); }
+.page-admin-dashboard .kpi-meter { height: 6px; margin-top: 10px; border-radius: 999px; background: var(--table-head); overflow: hidden; }
+.page-admin-dashboard .kpi-meter span { display: block; height: 100%; border-radius: 999px; background: var(--primary); }
+.page-admin-dashboard .kpi-meter.warn span { background: var(--warning); }
+
+/* ---------- Two-column rows ---------- */
+.page-admin-dashboard .dash-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin-bottom: 24px; align-items: start; }
+.page-admin-dashboard .dash-grid > .card { min-width: 0; }
+.page-admin-dashboard .head-figure { text-align: right; }
+.page-admin-dashboard .head-figure strong { display: block; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.page-admin-dashboard .head-figure span { font-size: 12px; color: var(--text-2); }
+.page-admin-dashboard .card-head-icon.warn { background: var(--warning-soft); color: var(--warning); }
+
+/* ---------- Revenue bar chart ---------- */
+.page-admin-dashboard .chart-wrap { position: relative; padding: 16px 20px 12px; }
+.page-admin-dashboard .chart-wrap svg { display: block; width: 100%; height: 280px; }
+.page-admin-dashboard .chart-wrap text { font-size: 11px; fill: var(--text-3); font-family: inherit; }
+.page-admin-dashboard .chart-wrap .bar { fill: var(--primary); transition: fill 0.12s; }
+.page-admin-dashboard .chart-wrap .bar.today { fill: #1e40af; }
+.page-admin-dashboard .chart-wrap .hit { fill: transparent; cursor: pointer; }
+.page-admin-dashboard .chart-wrap .col.hover .bar { fill: var(--primary-hover); }
+.page-admin-dashboard .chart-wrap .col.hover .hit { fill: rgba(37, 99, 235, 0.06); }
+.page-admin-dashboard .chart-empty { display: grid; place-items: center; height: 280px; color: var(--text-2); }
+
+.page-admin-dashboard .chart-tip { position: fixed; z-index: 60; pointer-events: none; min-width: 140px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--text); color: #fff; font-size: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.2); transform: translate(-50%, calc(-100% - 10px)); }
+.page-admin-dashboard .chart-tip .t-label { color: #cbd5e1; margin-bottom: 2px; }
+.page-admin-dashboard .chart-tip strong { font-size: 14px; }
+
+/* ---------- Horizontal bars (status, payment methods) ---------- */
+.page-admin-dashboard .hbars { list-style: none; padding: 14px 22px 20px; display: flex; flex-direction: column; gap: 14px; }
+.page-admin-dashboard .hbar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.page-admin-dashboard .hbar-label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.page-admin-dashboard .hbar-label .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.page-admin-dashboard .hbar-value { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.page-admin-dashboard .hbar-value em { font-style: normal; font-weight: 500; color: var(--text-2); margin-left: 6px; }
+.page-admin-dashboard .hbar-track { height: 8px; border-radius: 999px; background: var(--table-head); overflow: hidden; }
+.page-admin-dashboard .hbar-track span { display: block; height: 100%; border-radius: 999px; background: var(--primary); min-width: 2px; }
+.page-admin-dashboard .hbar-track span.zero { min-width: 0; }
+.page-admin-dashboard .hbars .hbar-empty { color: var(--text-2); text-align: center; padding: 24px 0; }
+.page-admin-dashboard .hbar-total { display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); color: var(--text-2); }
+.page-admin-dashboard .hbar-total strong { color: var(--text); }
+
+/* ---------- Doctor performance table ---------- */
+.page-admin-dashboard .doc-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.page-admin-dashboard .doc-cell .avatar { width: 32px; height: 32px; font-size: 12px; }
+.page-admin-dashboard .doc-cell .person-name { font-size: 14px; }
+
+/* ---------- Recent activity feed ---------- */
+.page-admin-dashboard .feed { list-style: none; padding: 6px 22px 10px; }
+.page-admin-dashboard .feed li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.page-admin-dashboard .feed li:last-child { border-bottom: 0; }
+.page-admin-dashboard .feed-icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+.page-admin-dashboard .feed-icon .icon { width: 16px; height: 16px; }
+.page-admin-dashboard .feed-icon.booking { background: var(--primary-soft); color: var(--primary); }
+.page-admin-dashboard .feed-icon.cancel { background: var(--table-head); color: var(--text-2); }
+.page-admin-dashboard .feed-icon.invoice { background: #f5f3ff; color: #7c3aed; }
+.page-admin-dashboard .feed-icon.payment { background: var(--success-soft); color: var(--success); }
+.page-admin-dashboard .feed-body { flex: 1; min-width: 0; }
+.page-admin-dashboard .feed-title { font-weight: 500; line-height: 1.45; }
+.page-admin-dashboard .feed-title a { color: var(--primary); font-weight: 600; }
+.page-admin-dashboard .feed-title a:hover { text-decoration: underline; }
+.page-admin-dashboard .feed-meta { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.page-admin-dashboard .feed-amount { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.page-admin-dashboard .feed .feed-empty { justify-content: center; padding: 32px 0; color: var(--text-2); border: 0; }
+
+/* ---------- Needs attention ---------- */
+.page-admin-dashboard .attention { list-style: none; padding: 8px 12px 12px; }
+.page-admin-dashboard .attention a { display: flex; align-items: center; gap: 12px; padding: 12px 10px; border-radius: var(--radius-sm); }
+.page-admin-dashboard .attention a:hover { background: var(--bg); }
+.page-admin-dashboard .att-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); display: grid; place-items: center; flex-shrink: 0; }
+.page-admin-dashboard .att-icon.red { background: var(--danger-soft); color: var(--danger); }
+.page-admin-dashboard .att-icon.amber { background: var(--warning-soft); color: var(--warning); }
+.page-admin-dashboard .att-icon.blue { background: var(--primary-soft); color: var(--primary); }
+.page-admin-dashboard .att-icon.violet { background: #f5f3ff; color: #7c3aed; }
+.page-admin-dashboard .att-icon.green { background: var(--success-soft); color: var(--success); }
+.page-admin-dashboard .att-text { flex: 1; min-width: 0; }
+.page-admin-dashboard .att-title { font-weight: 600; }
+.page-admin-dashboard .att-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+.page-admin-dashboard .att-count { min-width: 28px; height: 24px; padding: 0 8px; border-radius: 999px; background: var(--table-head); color: var(--text); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+.page-admin-dashboard .att-count.red { background: var(--danger-soft); color: var(--danger); }
+.page-admin-dashboard .att-count.amber { background: var(--warning-soft); color: var(--warning); }
+.page-admin-dashboard .attention .chev { color: var(--text-3); }
+.page-admin-dashboard .attention li.done a { opacity: 0.6; }
+
+@media (max-width: 1000px) {
+  .page-admin-dashboard .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-admin-dashboard .dash-grid { grid-template-columns: minmax(0, 1fr); }
+}

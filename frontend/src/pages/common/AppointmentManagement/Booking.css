@@ -1,0 +1,159 @@
+/* Appointment booking: patient, doctor, date strip, time slots and summary */
+
+/* Reschedule / Cancel switch */
+.page-booking .card-head-icon.danger { background: var(--danger-soft); color: var(--danger); }
+
+/* ---------- Reschedule panel ---------- */
+.page-booking .block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
+.page-booking .block-head h3 { font-size: 14px; font-weight: 600; }
+.page-booking .week-nav { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-2); }
+.page-booking .week-nav span { margin-right: 6px; font-weight: 500; }
+
+.page-booking .date-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.page-booking .date-pill { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.page-booking .date-pill:hover:not(:disabled) { border-color: var(--primary); }
+.page-booking .dp-day { font-size: 12px; color: var(--text-2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.03em; }
+.page-booking .dp-num { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.page-booking .dp-month { font-size: 12px; color: var(--text-3); }
+.page-booking .dp-free { margin-top: 6px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--success-soft); color: #15803d; white-space: nowrap; }
+.page-booking .dp-free.none { background: var(--table-head); color: var(--text-3); }
+.page-booking .dp-free.leave { background: var(--warning-soft); color: #b45309; }
+.page-booking .date-pill.today::after { content: 'Today'; position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 0 6px; border-radius: 999px; background: var(--text); color: #fff; font-size: 10px; font-weight: 600; line-height: 16px; }
+.page-booking .date-pill:disabled { background: var(--bg); cursor: not-allowed; }
+.page-booking .date-pill:disabled .dp-num { color: var(--text-3); }
+.page-booking .date-pill.selected { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.page-booking .date-pill.selected .dp-num { color: var(--primary); }
+
+.page-booking .slot-legend { display: flex; gap: 14px; font-size: 12px; color: var(--text-2); }
+.page-booking .slot-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.page-booking .lg { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border-strong); background: #fff; }
+.page-booking .lg.selected { background: var(--primary); border-color: var(--primary); }
+.page-booking .lg.current { background: var(--warning-soft); border-color: var(--warning); }
+.page-booking .lg.booked { background: var(--table-head); border-color: var(--border); }
+
+.page-booking .slot-group + .slot-group { margin-top: 14px; }
+.page-booking .slot-group-label { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 8px; }
+.page-booking .slot-group-label em { font-style: normal; font-weight: 500; color: var(--text-3); }
+.page-booking .slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.page-booking .slot { height: 38px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; font-weight: 600; font-size: 13px; color: var(--text); cursor: pointer; }
+.page-booking .slot:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.page-booking .slot.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+.page-booking .slot.selected:hover { color: #fff; }
+.page-booking .slot.booked, .page-booking .slot.past { background: var(--table-head); border-color: var(--border); color: var(--text-3); cursor: not-allowed; }
+.page-booking .slot.booked { text-decoration: line-through; }
+.page-booking .slot.current { background: var(--warning-soft); border-color: var(--warning); color: #b45309; cursor: not-allowed; }
+
+/* ---------- Cancel panel ---------- */
+.page-booking .counter { margin-top: 6px; margin-left: auto; font-size: 12px; color: var(--text-3); }
+
+/* ---------- Summary ---------- */
+.page-booking .sum-note { margin-top: 14px; font-size: 12px; color: var(--text-2); line-height: 1.5; }
+.page-booking .sum-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+
+/* ---------- History ---------- */
+.page-booking .history { list-style: none; display: flex; flex-direction: column; }
+.page-booking .history li { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
+.page-booking .history li:last-child { padding-bottom: 0; }
+.page-booking .history li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--border); }
+.page-booking .history li:last-child::before { display: none; }
+
+/* ---------- Progress steps ---------- */
+.page-booking .steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.page-booking .steps li a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.page-booking .steps li a:hover { border-color: var(--border-strong); }
+.page-booking .steps .s-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--table-head); color: var(--text-2); font-weight: 700; font-size: 13px; }
+.page-booking .steps .s-dot .icon { width: 15px; height: 15px; }
+.page-booking .steps .s-text { min-width: 0; }
+.page-booking .steps .s-label { font-weight: 600; font-size: 13px; }
+.page-booking .steps .s-val { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.page-booking .steps li.done .s-dot { background: var(--success); color: #fff; }
+.page-booking .steps li.done .s-val { color: var(--text-2); }
+.page-booking .steps li.current a { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+.page-booking .steps li.current .s-dot { background: var(--primary); color: #fff; }
+
+/* ---------- Layout ---------- */
+.page-booking .bk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.page-booking .bk-main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.page-booking .bk-side { position: sticky; top: calc(var(--navbar-h) + 20px); }
+.page-booking .step-num { width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+.page-booking .card.has-error { border-color: #fca5a5; }
+
+/* ---------- Patient ---------- */
+.page-booking .pt-find { position: relative; margin-bottom: 20px; }
+.page-booking .pt-results { position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 4px); list-style: none; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12); max-height: 280px; overflow-y: auto; padding: 4px; }
+.page-booking .pt-results button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: none; text-align: left; cursor: pointer; }
+.page-booking .pt-results button:hover, .page-booking .pt-results button.hl { background: var(--primary-soft); }
+.page-booking .pt-results .avatar { width: 32px; height: 32px; font-size: 12px; }
+.page-booking .pt-results .pr-name { font-weight: 600; }
+.page-booking .pt-results .pr-meta { font-size: 12px; color: var(--text-2); }
+.page-booking .pt-results .pr-empty { padding: 12px; color: var(--text-2); font-size: 13px; }
+.page-booking .pt-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.page-booking .pt-tag.new { background: var(--success-soft); color: #15803d; }
+.page-booking .pt-tag.returning { background: var(--primary-soft); color: var(--primary); }
+.page-booking .pt-tag button { border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; margin-left: 6px; }
+
+/* ---------- Doctors ---------- */
+.page-booking .doc-search { width: 260px; }
+.page-booking .spec-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.page-booking .chip { height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; color: var(--text-2); font-weight: 500; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.page-booking .chip:hover { border-color: var(--primary); color: var(--primary); }
+.page-booking .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.page-booking .chip em { font-style: normal; font-size: 11px; opacity: 0.75; }
+.page-booking .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.page-booking .doc-card { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; text-align: left; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.page-booking .doc-card:hover:not(:disabled) { border-color: var(--primary); }
+.page-booking .doc-card.selected { border-color: var(--primary); background: #f8fbff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+.page-booking .doc-card:disabled { background: var(--bg); cursor: not-allowed; opacity: 0.75; }
+.page-booking .doc-card .dc-top { display: flex; align-items: center; gap: 12px; }
+.page-booking .doc-card .avatar { width: 44px; height: 44px; }
+.page-booking .doc-card .dc-name { font-weight: 600; }
+.page-booking .doc-card .dc-spec { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+.page-booking .doc-card .dc-check { position: absolute; top: 12px; right: 12px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; color: #fff; }
+.page-booking .doc-card.selected .dc-check { background: var(--primary); border-color: var(--primary); }
+.page-booking .doc-card .dc-check .icon { width: 13px; height: 13px; stroke-width: 3; }
+.page-booking .doc-card .dc-facts { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-2); }
+.page-booking .doc-card .dc-facts strong { display: block; color: var(--text); font-size: 13px; font-weight: 600; }
+.page-booking .dc-next { color: #15803d !important; }
+.page-booking .dc-next.none { color: var(--text-3) !important; }
+.page-booking .dc-next.leave { color: #b45309 !important; }
+.page-booking .doc-empty { grid-column: 1 / -1; padding: 28px; text-align: center; color: var(--text-2); border: 1px dashed var(--border-strong); border-radius: var(--radius); }
+
+/* ---------- Visit ---------- */
+.page-booking .seg-radio { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: #fff; height: var(--input-h); align-items: center; }
+.page-booking .seg-radio label { margin: 0 !important; }
+.page-booking .seg-radio input { position: absolute; opacity: 0; pointer-events: none; }
+.page-booking .seg-radio span { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-2); cursor: pointer; }
+.page-booking .seg-radio input:checked + span { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+.page-booking .seg-radio input:focus-visible + span { box-shadow: 0 0 0 2px var(--primary); }
+
+/* ---------- Summary ---------- */
+.page-booking .sum-list { list-style: none; display: flex; flex-direction: column; }
+.page-booking .sum-list li { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.page-booking .sum-list li:first-child { padding-top: 0; }
+.page-booking .sum-ic { width: 34px; height: 34px; border-radius: var(--radius-sm); display: grid; place-items: center; flex-shrink: 0; background: var(--table-head); color: var(--text-3); }
+.page-booking .sum-list li.ok .sum-ic { background: var(--primary-soft); color: var(--primary); }
+.page-booking .sum-k { font-size: 12px; color: var(--text-2); }
+.page-booking .sum-v { font-weight: 600; margin-top: 1px; }
+.page-booking .sum-v.empty { color: var(--text-3); font-weight: 500; font-style: italic; }
+.page-booking .sum-s { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+.page-booking .fee { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0 4px; }
+.page-booking .fee span { color: var(--text-2); font-size: 13px; }
+.page-booking .fee strong { font-size: 18px; }
+.page-booking .fee small { display: block; font-size: 11px; color: var(--text-3); font-weight: 400; text-align: right; }
+
+/* ---------- Success popup ---------- */
+.page-booking .ok-icon { width: 56px; height: 56px; border-radius: 50%; background: var(--success-soft); color: var(--success); display: grid; place-items: center; margin: 0 auto 14px; }
+.page-booking .ok-sub { text-align: center; color: var(--text-2); margin-top: 4px; }
+.page-booking .ok-box { margin-top: 18px; padding: 14px; border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+
+@media (max-width: 1280px) {
+  .page-booking .bk-layout { grid-template-columns: minmax(0, 1fr); }
+  .page-booking .bk-side { position: static; }
+  .page-booking .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page-booking .form-grid { grid-template-columns: 1fr; }
+  .page-booking .span-2 { grid-column: auto; }
+  .page-booking .date-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .page-booking .doc-search { width: 100%; }
+}

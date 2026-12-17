@@ -1,0 +1,58 @@
+/* Doctor list, profile drawer and delete popup */
+
+
+/* ---------- Table ---------- */
+.page-doctors .doc-cell { display: flex; align-items: center; gap: 10px; min-width: 175px; }
+.page-doctors .doc-cell .avatar img, .page-doctors .drawer .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.page-doctors .doc-id { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.page-doctors .contact-cell { font-size: 13px; line-height: 1.5; white-space: nowrap; max-width: 190px; }
+.page-doctors .contact-cell .email { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; }
+.page-doctors .spec-pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.page-doctors tr.highlight td { animation: highlight 2.4s ease-out; }
+
+/* ---------- Drawer ---------- */
+.page-doctors .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); z-index: 50; animation: fade-in 0.15s ease-out; }
+.page-doctors .drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 480px; max-width: 100%;
+  background: #fff; z-index: 51; display: flex; flex-direction: column;
+  box-shadow: -12px 0 40px rgba(15, 23, 42, 0.18);
+  animation: slide-in 0.2s ease-out;
+}
+.page-doctors .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+.page-doctors .drawer-body { flex: 1; overflow-y: auto; padding: 24px; }
+.page-doctors .drawer-foot { display: flex; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); background: var(--bg); }
+.page-doctors .drawer-foot .spacer { flex: 1; }
+
+.page-doctors .profile-top { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.page-doctors .avatar-xxl { width: 72px; height: 72px; font-size: 24px; }
+.page-doctors .profile-name { font-size: 20px; font-weight: 700; }
+.page-doctors .profile-sub { color: var(--text-2); margin: 2px 0 8px; }
+.page-doctors .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.page-doctors .section { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.page-doctors .section:last-child { border-bottom: 0; padding-bottom: 0; }
+.page-doctors .section-title { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); margin-bottom: 14px; }
+.page-doctors .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.page-doctors .info-grid .full { grid-column: span 2; }
+.page-doctors .info-label { font-size: 12px; color: var(--text-2); }
+.page-doctors .info-value { font-weight: 500; margin-top: 2px; word-break: break-word; }
+.page-doctors .bio { color: var(--text-2); line-height: 1.6; }
+
+.page-doctors .hours-list { display: flex; flex-direction: column; gap: 8px; }
+.page-doctors .hours-row { display: flex; justify-content: space-between; font-size: 13px; }
+.page-doctors .hours-row .day { font-weight: 500; }
+.page-doctors .hours-row .off { color: var(--text-3); }
+.page-doctors .hours-row.today .day { color: var(--primary); font-weight: 600; }
+.page-doctors .leave-chip { display: flex; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warning-soft); color: #92400e; font-size: 13px; margin-top: 8px; }
+
+/* Delete dialog */
+.page-doctors .delete-person { display: flex; align-items: center; gap: 12px; padding: 12px; margin-top: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); }
+
+@media (max-width: 1200px) {
+  .page-doctors .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@keyframes highlight { 0%, 40% { background: #dbeafe; } 100% { background: transparent; } }
+@keyframes slide-in { from { transform: translateX(40px); opacity: 0; } }
+
+.page-doctors .modal-title { font-size: 16px; font-weight: 600; }
