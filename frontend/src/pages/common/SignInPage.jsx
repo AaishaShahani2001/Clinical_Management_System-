@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,7 +17,7 @@ import Button from '../../components/common/Button.jsx'
 import Checkbox from '../../components/common/Checkbox.jsx'
 import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
-import { signInPortal } from '../../features/authentication/portalAuth.js'
+import { signInPortalWithApi } from '../../features/authentication/portalAuth.js'
 
 const portals = [
   { value: 'patient', label: 'Patient', icon: UserRound },
@@ -59,10 +59,12 @@ function validateSignIn(values) {
 
 function SignInPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [authMessage, setAuthMessage] = useState('')
   const [authType, setAuthType] = useState('error')
+  const [submitting, setSubmitting] = useState(false)
 
   function updateField(field, value) {
     setAuthMessage('')
@@ -75,7 +77,7 @@ function SignInPage() {
     })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validateSignIn(values)
     setErrors(nextErrors)
@@ -84,12 +86,14 @@ function SignInPage() {
       return
     }
 
-    const result = signInPortal({
+    setSubmitting(true)
+    const result = await signInPortalWithApi({
       portal: values.portal,
       identifier: values.identifier,
       password: values.password,
       remember: values.rememberMe,
     })
+    setSubmitting(false)
 
     if (!result.ok || !result.redirectTo) {
       setAuthType(result.ok ? 'success' : 'error')
@@ -97,7 +101,13 @@ function SignInPage() {
       return
     }
 
-    navigate(result.redirectTo, { replace: true })
+    const fromPath = location.state?.from?.pathname
+    const target =
+      typeof fromPath === 'string' && fromPath.startsWith(result.redirectTo)
+        ? `${fromPath}${location.state.from.search || ''}`
+        : result.redirectTo
+
+    navigate(target, { replace: true })
   }
 
   return (
@@ -247,7 +257,7 @@ function SignInPage() {
                 label="Remember me"
               />
 
-              <Button type="submit" className="mt-1 w-full">
+              <Button type="submit" loading={submitting} loadingText="Signing in..." className="mt-1 w-full">
                 Sign In
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>

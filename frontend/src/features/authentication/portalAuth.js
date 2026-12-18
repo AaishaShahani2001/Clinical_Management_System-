@@ -1,3 +1,4 @@
+import api from '../../services/api.js'
 import { ROLES } from '../../utils/roles.js'
 import { signOutAdmin } from './adminSession.js'
 import mockCredentials from './config/mockCredentials.js'
@@ -27,7 +28,7 @@ function findAccount(identifier) {
 
 /**
  * Validates a patient, receptionist, or doctor against the sample accounts.
- * Replace this function with the portal login API later.
+ * Used as fallback when the backend login API is unavailable.
  */
 export function signInPortal({ portal, identifier, password, remember }) {
   const expectedRole = portalRoles[portal]
@@ -60,6 +61,7 @@ export function signInPortal({ portal, identifier, password, remember }) {
     email: account.email,
     name: account.name,
     role: account.role,
+    specialty: account.specialty || '',
   }
 
   signOutAdmin()
@@ -77,4 +79,68 @@ export function signInPortal({ portal, identifier, password, remember }) {
   }
 
   return { ok: true, session, redirectTo }
+}
+
+/**
+ * Authenticates via backend /auth/login API and falls back to Aisha's
+ * local portal auth when the backend server is offline in development.
+ */
+export async function signInPortalWithApi({ portal: selectedPortal, identifier, password, remember }) {
+  // Known accounts go to their own portal, whichever tab is selected.
+  const knownRole = findAccount(identifier)?.role
+  const portal = Object.keys(portalRoles).find((key) => portalRoles[key] === knownRole) ?? selectedPortal
+
+  const expectedRole = portalRoles[portal]
+  if (!expectedRole) {
+    return {
+      ok: false,
+      message: 'Sign-in is not available for this portal yet.',
+    }
+  }
+
+  try {
+    const response = await api.post('/auth/login', {
+      portal,
+      identifier: identifier.trim(),
+      password,
+    })
+    const payload = response?.data?.data ?? response?.data ?? {}
+    const account = payload.user ?? payload.session ?? payload
+
+    if (account?.id && account?.role) {
+      if (account.role !== expectedRole) {
+        return {
+          ok: false,
+          message: `This account belongs to the ${account.role} portal. Select that portal to continue.`,
+        }
+      }
+
+      const session = {
+        id: account.id,
+        email: account.email ?? identifier.trim(),
+        name: account.name ?? account.fullName ?? 'Portal User',
+        role: account.role,
+        specialty: account.specialty ?? '',
+        token: payload.token ?? payload.accessToken ?? account.token ?? '',
+      }
+
+      signOutAdmin()
+      savePortalSession(session, remember)
+
+      return {
+        ok: true,
+        session,
+        redirectTo: dashboardRoutes[session.role] ?? null,
+      }
+    }
+  } catch (error) {
+    if (error?.response && [400, 401, 403].includes(error.response.status)) {
+      return {
+        ok: false,
+        message: error.response.data?.message || 'Invalid email/username or password.',
+      }
+    }
+  }
+
+  return signInPortal({ portal, identifier, password, remember })
 }
