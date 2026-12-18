@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from '../pages/common/HomePage.jsx'
 import SignInPage from '../pages/common/SignInPage.jsx'
+import ForgotPasswordPage from '../pages/common/ForgotPasswordPage.jsx'
 import SignUpPage from '../pages/common/SignUpPage.jsx'
 import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
@@ -84,6 +85,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<SignInPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/signup" element={<SignUpPage />} />
       <Route path="/admin/login" element={<AdminLoginRoute />} />
 
