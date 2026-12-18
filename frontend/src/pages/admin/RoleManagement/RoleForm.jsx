@@ -13,6 +13,7 @@ import {
   totalPermissionSlots,
 } from './mockRoles.js'
 import { useRoleManagement } from './useRoleManagement.js'
+import { nameError, personName } from '../../../utils/fieldRules.js'
 
 const DESCRIPTION_LIMIT = 240
 
@@ -73,8 +74,8 @@ function validateRole(values, { nameTaken }) {
   const name = values.name.trim()
   const description = values.description.trim()
 
-  if (!name) errors.name = 'Enter a role name.'
-  else if (name.length < 2) errors.name = 'Enter at least 2 characters.'
+  const nameMessage = nameError(name, 'Enter a role name.')
+  if (nameMessage) errors.name = nameMessage
   else if (nameTaken) errors.name = 'A role with this name already exists.'
 
   if (!description) errors.description = 'Enter a short description.'
@@ -151,7 +152,8 @@ function RoleFormFields() {
   const allSelected = permissionTotal > 0 && selectedCount === permissionTotal
 
   function updateField(field, value) {
-    setValues((current) => ({ ...current, [field]: value }))
+    const nextValue = field === 'name' ? personName(value) : value
+    setValues((current) => ({ ...current, [field]: nextValue }))
     setErrors((current) => {
       if (!current[field]) return current
       const next = { ...current }
@@ -254,7 +256,7 @@ function RoleFormFields() {
               label="Role Name"
               value={values.name}
               onChange={(value) => updateField('name', value)}
-              placeholder="Triage Coordinator & Clinical Fellow"
+              placeholder="Triage Coordinator"
               required
               disabled={Boolean(existing?.system)}
               error={errors.name}

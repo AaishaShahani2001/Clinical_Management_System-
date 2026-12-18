@@ -345,11 +345,34 @@ export function patientInitials(name = '') {
     .join('')
 }
 
-let directory = mockPatients.map((patient) => ({ ...patient }))
+const DIRECTORY_KEY = 'cc_patient_directory'
+
+function readStoredDirectory() {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(DIRECTORY_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    return parsed.filter((patient) => patient && patient.id)
+  } catch {
+    return null
+  }
+}
+
+let directory = readStoredDirectory() || mockPatients.map((patient) => ({ ...patient }))
 const directoryListeners = new Set()
 
 function emitDirectory() {
   directoryListeners.forEach((listener) => listener())
+}
+
+function persistDirectory() {
+  try {
+    localStorage.setItem(DIRECTORY_KEY, JSON.stringify(directory))
+  } catch {
+    // The in-memory list still updates when storage is unavailable.
+  }
 }
 
 export function subscribePatients(listener) {
@@ -361,13 +384,21 @@ export function getPatientDirectory() {
   return directory
 }
 
+export function addPatientRecord(patient) {
+  directory = [patient, ...directory.filter((item) => item.id !== patient.id)]
+  persistDirectory()
+  emitDirectory()
+}
+
 export function updatePatientRecord(id, changes) {
   directory = directory.map((patient) => (patient.id === id ? { ...patient, ...changes } : patient))
+  persistDirectory()
   emitDirectory()
 }
 
 export function removePatientRecord(id) {
   directory = directory.filter((patient) => patient.id !== id)
+  persistDirectory()
   emitDirectory()
 }
 

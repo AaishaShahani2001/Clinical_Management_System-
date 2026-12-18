@@ -15,6 +15,7 @@ import {
   userStatusOptions,
 } from '../../../features/user-management/mockUsers.js'
 import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
+import { localPhone, nameError, personName, phoneError } from '../../../utils/fieldRules.js'
 
 const provisionStatuses = userStatusOptions.filter((option) => option.value !== USER_STATUSES.PENDING)
 
@@ -49,7 +50,7 @@ function valuesFromUser(user) {
     firstName: name.firstName,
     lastName: name.lastName,
     email: user.email,
-    phone: user.phone,
+    phone: localPhone(user.phone),
     photo: user.photo || '',
     licenseId: user.licenseId || '',
     department: user.department || '',
@@ -64,10 +65,11 @@ function validateUser(values, { emailTaken }) {
   const errors = {}
   const email = values.email.trim()
   const phone = values.phone.trim()
-  const digits = phone.replace(/\D/g, '')
 
-  if (!values.firstName.trim()) errors.firstName = 'Enter the first name.'
-  if (!values.lastName.trim()) errors.lastName = 'Enter the last name.'
+  const firstName = nameError(values.firstName, 'Enter the first name.')
+  const lastName = nameError(values.lastName, 'Enter the last name.')
+  if (firstName) errors.firstName = firstName
+  if (lastName) errors.lastName = lastName
 
   if (!email) {
     errors.email = 'Enter an email address.'
@@ -77,11 +79,8 @@ function validateUser(values, { emailTaken }) {
     errors.email = 'This email address is already in use.'
   }
 
-  if (!phone) {
-    errors.phone = 'Enter a phone number.'
-  } else if (digits.length < 7 || digits.length > 15) {
-    errors.phone = 'Enter a valid phone number.'
-  }
+  const phoneMessage = phoneError(phone, true)
+  if (phoneMessage) errors.phone = phoneMessage
 
   if (!values.licenseId.trim()) errors.licenseId = 'Enter a license ID.'
   if (!values.department) errors.department = 'Select a department.'
@@ -125,7 +124,10 @@ function UserFormFields() {
   const [errors, setErrors] = useState({})
 
   function updateField(field, value) {
-    setValues((current) => ({ ...current, [field]: value }))
+    let nextValue = value
+    if (field === 'firstName' || field === 'lastName') nextValue = personName(value)
+    if (field === 'phone') nextValue = localPhone(value)
+    setValues((current) => ({ ...current, [field]: nextValue }))
     setErrors((current) => {
       if (!current[field]) return current
       const next = { ...current }
@@ -307,8 +309,10 @@ function UserFormFields() {
               type="tel"
               value={values.phone}
               onChange={(value) => updateField('phone', value)}
-              placeholder="+94 7X XXX XXXX"
-              helperText="Include the country dial code, e.g. +94 for Sri Lanka."
+              placeholder="07XXXXXXXX"
+              inputMode="numeric"
+              maxLength={10}
+              helperText="10 digits starting with 07. Letters and symbols are not accepted."
               required
               error={errors.phone}
               autoComplete="tel"
