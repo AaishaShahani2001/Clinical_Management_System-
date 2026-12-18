@@ -3,6 +3,7 @@ export const ROLES = {
   PATIENT: 'Patient',
   RECEPTIONIST: 'Receptionist',
   DOCTOR: 'Doctor',
+  BILLING_STAFF: 'Billing Staff',
 }
 
 export function hasRole(user, allowedRoles = []) {

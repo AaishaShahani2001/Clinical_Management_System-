@@ -8,6 +8,7 @@ const dashboards = {
   [ROLES.PATIENT]: '/patient',
   [ROLES.RECEPTIONIST]: '/receptionist',
   [ROLES.DOCTOR]: '/doctor',
+  [ROLES.BILLING_STAFF]: '/billing-staff/billing',
   [ROLES.CLINIC_ADMINISTRATOR]: '/admin',
 }
 

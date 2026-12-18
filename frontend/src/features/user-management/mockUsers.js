@@ -10,6 +10,7 @@ export const userRoleOptions = [
   { value: ROLES.CLINIC_ADMINISTRATOR, label: ROLES.CLINIC_ADMINISTRATOR },
   { value: ROLES.DOCTOR, label: ROLES.DOCTOR },
   { value: ROLES.RECEPTIONIST, label: ROLES.RECEPTIONIST },
+  { value: ROLES.BILLING_STAFF, label: ROLES.BILLING_STAFF },
   { value: ROLES.PATIENT, label: ROLES.PATIENT },
 ]
 
@@ -26,6 +27,7 @@ export const departmentOptions = [
   'Neurology',
   'Outpatient',
   'Patient Records',
+  'Billing',
 ].map((value) => ({ value, label: value }))
 
 export function splitUserName(name = '') {
@@ -143,6 +145,19 @@ export const initialUsers = [
     licenseId: 'EMP-2024-116',
     lastLogin: 'Oct 18, 2024',
     createdAt: '2024-05-16',
+  },
+  {
+    id: 'USR-1009',
+    name: 'Kavindi Jayawardena',
+    email: 'billing@fuchsius.com',
+    phone: '+94 77 654 3210',
+    role: ROLES.BILLING_STAFF,
+    status: USER_STATUSES.ACTIVE,
+    department: 'Billing',
+    designation: 'Billing Officer',
+    licenseId: 'EMP-2024-088',
+    lastLogin: 'Today, 08:05 AM',
+    createdAt: '2024-04-08',
   },
 ]
 

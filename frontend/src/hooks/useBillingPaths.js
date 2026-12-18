@@ -1,9 +1,13 @@
 import { useLocation } from 'react-router-dom'
 
-/** Billing page addresses for the portal (admin or receptionist) the user is in. */
+/** Billing page addresses for the portal (admin, billing staff, or receptionist) the user is in. */
 export default function useBillingPaths() {
   const { pathname } = useLocation()
-  const home = pathname.startsWith('/admin') ? '/admin/billing' : '/receptionist/billing'
+  const home = pathname.startsWith('/admin')
+    ? '/admin/billing'
+    : pathname.startsWith('/billing-staff')
+      ? '/billing-staff/billing'
+      : '/receptionist/billing'
   const create = `${home}/new`
   const history = `${home}/history`
   const invoice = (id) => `${home}/invoices/${encodeURIComponent(id)}`

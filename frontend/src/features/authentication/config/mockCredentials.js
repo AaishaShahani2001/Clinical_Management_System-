@@ -43,6 +43,13 @@ const mockCredentials = [
     role: ROLES.DOCTOR,
     specialty: 'General Physician',
   },
+  {
+    id: 'BIL-001',
+    name: 'Kavindi Jayawardena',
+    email: 'billing@fuchsius.com',
+    password: 'Billing@12345',
+    role: ROLES.BILLING_STAFF,
+  },
 ]
 
 export default mockCredentials

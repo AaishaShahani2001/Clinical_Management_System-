@@ -8,12 +8,14 @@ const portalRoles = {
   patient: ROLES.PATIENT,
   receptionist: ROLES.RECEPTIONIST,
   doctor: ROLES.DOCTOR,
+  billing: ROLES.BILLING_STAFF,
 }
 
 const dashboardRoutes = {
   [ROLES.PATIENT]: '/patient',
   [ROLES.RECEPTIONIST]: '/receptionist',
   [ROLES.DOCTOR]: '/doctor',
+  [ROLES.BILLING_STAFF]: '/billing-staff/billing',
 }
 
 function findAccount(identifier) {
@@ -27,7 +29,7 @@ function findAccount(identifier) {
 }
 
 /**
- * Validates a patient, receptionist, or doctor against the sample accounts.
+ * Validates a patient, receptionist, doctor, or billing staff account against the sample accounts.
  * Used as fallback when the backend login API is unavailable.
  */
 export function signInPortal({ portal, identifier, password, remember }) {

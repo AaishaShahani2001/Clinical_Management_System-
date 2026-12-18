@@ -14,12 +14,12 @@ import AppointmentList from '../pages/receptionist/AppointmentManagement/Appoint
 import Booking from '../pages/receptionist/AppointmentManagement/Booking.jsx'
 import RescheduleCancel from '../pages/receptionist/AppointmentManagement/RescheduleCancel.jsx'
 import Schedule from '../pages/receptionist/AppointmentManagement/Schedule.jsx'
-import BillingCounter from '../pages/common/BillingManagement/BillingCounter.jsx'
-import BillingHistory from '../pages/common/BillingManagement/BillingHistory.jsx'
-import BillingOverview from '../pages/common/BillingManagement/BillingOverview.jsx'
-import GenerateInvoice from '../pages/common/BillingManagement/GenerateInvoice.jsx'
-import InvoiceDetails from '../pages/common/BillingManagement/InvoiceDetails.jsx'
-import PaymentHistory from '../pages/common/BillingManagement/PaymentHistory.jsx'
+import BillingCounter from '../pages/billing-staff/BillingManagement/BillingCounter.jsx'
+import BillingHistory from '../pages/billing-staff/BillingManagement/BillingHistory.jsx'
+import BillingOverview from '../pages/billing-staff/BillingManagement/BillingOverview.jsx'
+import GenerateInvoice from '../pages/billing-staff/BillingManagement/GenerateInvoice.jsx'
+import InvoiceDetails from '../pages/billing-staff/BillingManagement/InvoiceDetails.jsx'
+import PaymentHistory from '../pages/billing-staff/BillingManagement/PaymentHistory.jsx'
 import FrontDeskPage from '../pages/receptionist/FrontDeskPage.jsx'
 import RegisterPatient from '../pages/receptionist/RegisterPatient/RegisterPatient.jsx'
 
@@ -33,7 +33,7 @@ const appointmentRoutes = (
   </>
 )
 
-const billingRoutes = (
+export const billingRoutes = (
   <>
     <Route path="billing" element={<BillingOverview />} />
     <Route path="billing/new" element={<GenerateInvoice />} />
