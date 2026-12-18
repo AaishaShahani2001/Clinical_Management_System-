@@ -9,7 +9,14 @@ const mockCredentials = [
   {
     id: 'PAT-001',
     name: 'Amaya Fernando',
-    email: 'patient@fuchsius.com',
+    email: 'patient@gmail.com',
+    password: 'patient@1234',
+    role: ROLES.PATIENT,
+  },
+  {
+    id: 'P-1042',
+    name: 'Kavindu Silva',
+    email: 'kavindu.silva@example.com',
     password: 'Patient@12345',
     role: ROLES.PATIENT,
   },
@@ -23,9 +30,18 @@ const mockCredentials = [
   {
     id: 'DOC-001',
     name: 'Dr. Kamal Silva',
-    email: 'doctor@fuchsius.com',
+    email: 'doctor@gmail.com',
+    password: 'doctor@1234',
+    role: ROLES.DOCTOR,
+    specialty: 'General Physician',
+  },
+  {
+    id: 'DOC-002',
+    name: 'Dr. Nimal Perera',
+    email: 'dr.nimal@fuchsius.com',
     password: 'Doctor@12345',
     role: ROLES.DOCTOR,
+    specialty: 'General Physician',
   },
 ]
 
