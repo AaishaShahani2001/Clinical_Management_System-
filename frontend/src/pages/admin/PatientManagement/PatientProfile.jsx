@@ -1,14 +1,15 @@
-import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useState, useSyncExternalStore } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Lock, Mail, Pencil, Phone, Shield, UserRound } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
 import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import useAuth from '../../../hooks/useAuth.js'
 import {
   formatPatientDate,
-  mockPatients,
+  getPatientDirectory,
   patientAge,
   patientInitials,
+  subscribePatients,
   withProfile,
 } from './data/mockPatients.js'
 
@@ -128,16 +129,20 @@ function VisitTable({ visits }) {
 function PatientProfile() {
   const { patientId } = useParams()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  const patientListPath = pathname.startsWith('/receptionist') ? '/receptionist/patients' : '/admin/patients'
   const { user } = useAuth()
+  const patients = useSyncExternalStore(subscribePatients, getPatientDirectory, getPatientDirectory)
   const [tab, setTab] = useState('overview')
-  const source = mockPatients.find((item) => item.id === patientId)
+  const canManage = pathname.startsWith('/receptionist')
+  const source = patients.find((item) => item.id === patientId)
 
   if (!source) {
     return (
       <section className="rounded-[12px] border border-divider bg-white p-6">
         <h1 className="text-main-heading font-semibold text-body-text">Patient not found</h1>
         <p className="mt-2 text-body text-muted">This patient ID is not in the directory.</p>
-        <Link to="/admin/patients" className="mt-4 inline-flex text-body font-semibold text-primary">
+        <Link to={patientListPath} className="mt-4 inline-flex text-body font-semibold text-primary">
           Back to Patients
         </Link>
       </section>
@@ -166,13 +171,16 @@ function PatientProfile() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" icon={<ArrowLeft />} onClick={() => navigate('/admin/patients')}>
+          <Button variant="secondary" icon={<ArrowLeft />} onClick={() => navigate(patientListPath)}>
             Back to Patients
           </Button>
           <Button variant="secondary" icon={<Download />} onClick={() => exportSummary(patient)}>
             Export Summary
           </Button>
-          <Button icon={<Pencil />}>
+          <Button
+            icon={<Pencil />}
+            onClick={canManage ? () => navigate(`${patientListPath}/${patient.id}/edit`) : undefined}
+          >
             Edit Profile
           </Button>
         </div>

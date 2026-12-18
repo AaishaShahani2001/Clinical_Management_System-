@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from '../pages/common/HomePage.jsx'
+import ContactUs from '../pages/common/ContactUs.jsx'
+import AboutUs from '../pages/common/AboutUs.jsx'
 import SignInPage from '../pages/common/SignInPage.jsx'
 import ForgotPasswordPage from '../pages/common/ForgotPasswordPage.jsx'
 import ResetPasswordPage from '../pages/common/ResetPasswordPage.jsx'
@@ -16,6 +18,7 @@ import RoleDetails from '../pages/admin/RoleManagement/RoleDetails.jsx'
 import RoleAssignedStaff from '../pages/admin/RoleManagement/RoleAssignedStaff.jsx'
 import PatientList from '../pages/admin/PatientManagement/PatientList.jsx'
 import PatientProfile from '../pages/admin/PatientManagement/PatientProfile.jsx'
+import PatientEdit from '../pages/admin/PatientManagement/PatientEdit.jsx'
 import AuditHistory from '../pages/admin/AuditManagement/AuditHistory.jsx'
 import AuditLogs from '../pages/admin/AuditManagement/AuditLogs.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
@@ -86,6 +89,8 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/contact" element={<ContactUs />} />
+      <Route path="/about" element={<AboutUs />} />
       <Route path="/login" element={<SignInPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -171,6 +176,18 @@ function AppRoutes() {
       >
         <Route path="/receptionist" element={<ReceptionistMainLayout />}>
           {receptionistClinicRoutes}
+          <Route path="patients" element={<PatientList />} />
+          <Route
+            path="patients/register"
+            element={
+              <RouteFallback
+                title="Register Patient"
+                message="Patient registration is not available yet. The Front Desk button is ready for that page."
+              />
+            }
+          />
+          <Route path="patients/:patientId/edit" element={<PatientEdit />} />
+          <Route path="patients/:patientId" element={<PatientProfile />} />
         </Route>
       </Route>
 

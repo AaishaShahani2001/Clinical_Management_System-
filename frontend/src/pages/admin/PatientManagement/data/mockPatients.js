@@ -345,6 +345,32 @@ export function patientInitials(name = '') {
     .join('')
 }
 
+let directory = mockPatients.map((patient) => ({ ...patient }))
+const directoryListeners = new Set()
+
+function emitDirectory() {
+  directoryListeners.forEach((listener) => listener())
+}
+
+export function subscribePatients(listener) {
+  directoryListeners.add(listener)
+  return () => directoryListeners.delete(listener)
+}
+
+export function getPatientDirectory() {
+  return directory
+}
+
+export function updatePatientRecord(id, changes) {
+  directory = directory.map((patient) => (patient.id === id ? { ...patient, ...changes } : patient))
+  emitDirectory()
+}
+
+export function removePatientRecord(id) {
+  directory = directory.filter((patient) => patient.id !== id)
+  emitDirectory()
+}
+
 export function isNewPatient(patient, today = new Date()) {
   const registered = new Date(`${patient.registeredAt}T00:00:00`)
   if (Number.isNaN(registered.getTime())) return false
