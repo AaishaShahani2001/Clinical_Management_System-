@@ -2,6 +2,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import HomePage from '../pages/common/HomePage.jsx'
 import SignInPage from '../pages/common/SignInPage.jsx'
 import ForgotPasswordPage from '../pages/common/ForgotPasswordPage.jsx'
+import ResetPasswordPage from '../pages/common/ResetPasswordPage.jsx'
 import SignUpPage from '../pages/common/SignUpPage.jsx'
 import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
@@ -40,6 +41,7 @@ import { getAdminReturnPath } from '../features/authentication/adminSession.js'
 import useAuth from '../hooks/useAuth.js'
 import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
+import { receptionistClinicRoutes } from './clinicRoutes.jsx'
 
 const adminSections = flattenAdminNavigation().filter(
   (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients' && item.to !== '/admin/audit' && item.to !== '/admin/audit/logs',
@@ -86,6 +88,7 @@ function AppRoutes() {
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<SignInPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/signup" element={<SignUpPage />} />
       <Route path="/admin/login" element={<AdminLoginRoute />} />
 
@@ -166,7 +169,9 @@ function AppRoutes() {
       <Route
         element={<ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]} loginPath="/login" />}
       >
-        <Route path="/receptionist" element={<ReceptionistMainLayout />} />
+        <Route path="/receptionist" element={<ReceptionistMainLayout />}>
+          {receptionistClinicRoutes}
+        </Route>
       </Route>
 
       <Route
