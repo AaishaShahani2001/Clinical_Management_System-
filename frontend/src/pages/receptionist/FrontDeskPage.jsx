@@ -284,6 +284,9 @@ export default function FrontDeskPage() {
             <strong className="text-[18px] tabular-nums">{formatTime(fromMinutes(now))}</strong>
             <span className="text-[11px] text-muted">Front desk</span>
           </div>
+          <LinkButton to="/receptionist/patients/register" icon={<Icon name="userPlus" />}>
+            Register Patient
+          </LinkButton>
           <LinkButton variant="secondary" to={paths.list} icon={<Icon name="calendar" />}>
             Appointments
           </LinkButton>

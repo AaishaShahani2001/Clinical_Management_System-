@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CalendarPlus, Download, RotateCcw, Shield, UserCheck, UserX, Users } from 'lucide-react'
 import ActionButton from '../../../components/common/ActionButton.jsx'
 import Button from '../../../components/common/Button.jsx'
@@ -8,14 +8,17 @@ import SearchBar from '../../../components/common/SearchBar.jsx'
 import Select from '../../../components/common/Select.jsx'
 import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import Table from '../../../components/common/Table.jsx'
+import { ConfirmationDialog } from '../../../components/common/Overlays.jsx'
 import {
   PATIENT_STATUSES,
   formatPatientDate,
+  getPatientDirectory,
   isNewPatient,
-  mockPatients,
   patientAge,
   patientInitials,
   patientStatusOptions,
+  removePatientRecord,
+  subscribePatients,
 } from './data/mockPatients.js'
 
 const PAGE_SIZE_OPTIONS = [6, 10]
@@ -63,32 +66,37 @@ function SummaryCard({ label, value, icon: Icon, iconClass, accentClass, childre
 }
 
 function PatientList() {
+  const { pathname } = useLocation()
+  const canManage = pathname.startsWith('/receptionist')
+  const patientListPath = canManage ? '/receptionist/patients' : '/admin/patients'
+  const patients = useSyncExternalStore(subscribePatients, getPatientDirectory, getPatientDirectory)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [gender, setGender] = useState('')
   const [status, setStatus] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(6)
+  const [pendingDelete, setPendingDelete] = useState(null)
 
   const genderOptions = useMemo(() => (
-    [...new Set(mockPatients.map((patient) => patient.gender))].map((value) => ({ value, label: value }))
-  ), [])
+    [...new Set(patients.map((patient) => patient.gender))].map((value) => ({ value, label: value }))
+  ), [patients])
 
-  const activeCount = mockPatients.filter((patient) => patient.status === PATIENT_STATUSES.ACTIVE).length
-  const inactiveCount = mockPatients.filter((patient) => patient.status === PATIENT_STATUSES.INACTIVE).length
-  const newCount = mockPatients.filter((patient) => isNewPatient(patient)).length
-  const activePercent = mockPatients.length ? Math.round((activeCount / mockPatients.length) * 100) : 0
+  const activeCount = patients.filter((patient) => patient.status === PATIENT_STATUSES.ACTIVE).length
+  const inactiveCount = patients.filter((patient) => patient.status === PATIENT_STATUSES.INACTIVE).length
+  const newCount = patients.filter((patient) => isNewPatient(patient)).length
+  const activePercent = patients.length ? Math.round((activeCount / patients.length) * 100) : 0
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase()
-    return mockPatients.filter((patient) => {
+    return patients.filter((patient) => {
       const matchesQuery = !term || [patient.name, patient.id, patient.email]
         .some((value) => String(value).toLowerCase().includes(term))
       const matchesGender = !gender || patient.gender === gender
       const matchesStatus = !status || patient.status === status
       return matchesQuery && matchesGender && matchesStatus
     })
-  }, [query, gender, status])
+  }, [patients, query, gender, status])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, totalPages)
@@ -171,12 +179,26 @@ function PatientList() {
       label: 'ACTIONS',
       align: 'right',
       render: (patient) => (
-        <span onClick={(event) => event.stopPropagation()}>
+        <span className="inline-flex items-center justify-end gap-1.5" onClick={(event) => event.stopPropagation()}>
           <ActionButton
             action="view"
             label={`View ${patient.name}`}
-            onClick={() => navigate(`/admin/patients/${patient.id}`)}
+            onClick={() => navigate(`${patientListPath}/${patient.id}`)}
           />
+          {canManage && (
+            <ActionButton
+              action="edit"
+              label={`Edit ${patient.name}`}
+              onClick={() => navigate(`${patientListPath}/${patient.id}/edit`)}
+            />
+          )}
+          {canManage && (
+            <ActionButton
+              action="delete"
+              label={`Delete ${patient.name}`}
+              onClick={() => setPendingDelete(patient)}
+            />
+          )}
         </span>
       ),
     },
@@ -199,7 +221,7 @@ function PatientList() {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Total patients"
-          value={mockPatients.length}
+          value={patients.length}
           icon={Users}
           iconClass="bg-primary-light text-primary"
           accentClass="border-t-primary"
@@ -285,7 +307,7 @@ function PatientList() {
             columns={columns}
             data={pagePatients}
             rowKey="id"
-            onRowClick={(patient) => navigate(`/admin/patients/${patient.id}`)}
+            onRowClick={(patient) => navigate(`${patientListPath}/${patient.id}`)}
             emptyVariant={filtersActive ? 'no-results' : 'no-data'}
             emptyTitle={filtersActive ? 'No matching patients' : 'No patients yet'}
             emptyDescription={
@@ -338,6 +360,19 @@ function PatientList() {
           </p>
         </div>
       </section>
+
+      <ConfirmationDialog
+        isOpen={Boolean(pendingDelete)}
+        title="Delete patient"
+        message={pendingDelete ? `Remove ${pendingDelete.name} from this front desk list? This only changes the list on this screen.` : ''}
+        confirmText="Delete"
+        variant="danger"
+        onClose={() => setPendingDelete(null)}
+        onConfirm={() => {
+          removePatientRecord(pendingDelete.id)
+          setPendingDelete(null)
+        }}
+      />
     </div>
   )
 }
