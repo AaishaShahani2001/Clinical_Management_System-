@@ -192,23 +192,49 @@ function ForgotPasswordPage() {
 function ConfirmationState({ email, preview, onReset }) {
   return (
     <div>
-      <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">Credential recovery</p>
-      <h2 className="mt-3 text-main-heading font-semibold tracking-tight text-body-text">
+      <div className="flex items-center gap-3">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary">
+          <Check aria-hidden="true" className="size-5" />
+        </span>
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.12em] text-primary uppercase">Credential recovery</p>
+          <p className="text-label text-muted">Step 1 of 2: Identity verification</p>
+        </div>
+      </div>
+
+      <h2 className="mt-4 text-main-heading font-semibold tracking-tight text-body-text">
         {preview ? 'Confirmation preview' : 'Recovery request noted'}
       </h2>
       <p className="mt-2 text-body leading-6 text-muted">
         {preview
-          ? `This is a preview only. No reset email was sent${email ? ` for ${email}` : ''}.`
-          : `This is a simulated confirmation for ${email}. No email was sent and no reset token was created.`}
+          ? 'This is a preview only. No reset email was sent.'
+          : 'This is a simulated confirmation. No email was sent and no reset token was created.'}
       </p>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+
+      <div className="mt-4 rounded-[12px] border border-divider bg-white px-4 py-3">
+        <p className="text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">Institutional email</p>
+        <p className="mt-1 text-body font-medium break-all text-body-text">{email}</p>
+      </div>
+
+      <div className="mt-5 flex flex-col gap-2">
         <Link
-          to="/login"
-          className="inline-flex h-10 items-center justify-center rounded-[6px] bg-primary px-4 text-[14px] font-medium text-white hover:bg-[#1D4ED8]"
+          to="/reset-password"
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-primary px-4 text-[14px] font-medium whitespace-nowrap text-white hover:bg-[#1D4ED8]"
         >
-          Back to Sign In
+          Continue to reset password
+          <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
-        <Button variant="secondary" onClick={onReset}>Use a different email</Button>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <Link
+            to="/login"
+            className="inline-flex h-10 items-center justify-center rounded-[6px] border border-divider bg-white px-4 text-[14px] font-medium whitespace-nowrap text-body-text hover:bg-table-header"
+          >
+            Back to Sign In
+          </Link>
+          <Button variant="secondary" className="w-full" onClick={onReset}>
+            Use a different email
+          </Button>
+        </div>
       </div>
     </div>
   )
