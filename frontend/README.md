@@ -23,3 +23,7 @@ Copy `.env.example` to `.env` and set `VITE_API_BASE_URL`. The Axios client in `
 - `src/routes` — route configuration
 - `src/services` — API clients
 - `src/styles` — Tailwind entry point and design tokens
+
+#        	Email	              Password	
+Doctor	    doctor@gmail.com	 doctor@1234	
+Patient 	patient@gmail.com	 patient@1234	
