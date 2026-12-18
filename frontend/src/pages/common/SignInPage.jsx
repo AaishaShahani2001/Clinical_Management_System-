@@ -24,7 +24,6 @@ const portals = [
   { value: 'billing', label: 'Billing Staff', icon: Receipt },
   { value: 'receptionist', label: 'Receptionist', icon: Headset },
   { value: 'doctor', label: 'Doctor', icon: Stethoscope },
-  { value: 'admin', label: 'Admin', icon: Shield },
 ]
 
 const initialValues = {
@@ -156,7 +155,7 @@ function SignInPage() {
               role="radiogroup"
               aria-label="Portal"
               aria-describedby={errors.portal ? 'portal-error' : undefined}
-              className="flex flex-wrap justify-center gap-1 rounded-[12px] border border-input-border bg-white p-1"
+              className="flex flex-nowrap justify-center gap-1 rounded-[12px] border border-input-border bg-white p-1"
             >
               {portals.map(({ value, label, icon: Icon }) => {
                 const selected = values.portal === value
@@ -165,15 +164,6 @@ function SignInPage() {
                     ? 'bg-primary text-white'
                     : 'text-body-text hover:bg-table-header'
                 }`
-
-                if (value === 'admin') {
-                  return (
-                    <Link key={value} to="/admin/login" className={chipClass}>
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      {label}
-                    </Link>
-                  )
-                }
 
                 return (
                   <label key={value} className={chipClass}>
@@ -263,12 +253,21 @@ function SignInPage() {
               </Button>
             </form>
 
-            <p className="mt-4 text-center text-label text-muted">
-              Don&apos;t have an account?{' '}
-              <Link to="/signup" className="font-semibold text-primary hover:text-primary-dark">
-                Create Account
+            <div className="mt-4 flex flex-col items-center gap-3">
+              <p className="text-center text-label text-muted">
+                Don&apos;t have an account?{' '}
+                <Link to="/signup" className="font-semibold text-primary hover:text-primary-dark">
+                  Create Account
+                </Link>
+              </p>
+              <Link
+                to="/admin/login"
+                className="inline-flex items-center gap-1.5 rounded-[8px] border border-divider bg-white px-4 py-2 text-[13px] font-medium text-body-text hover:bg-table-header"
+              >
+                <Shield aria-hidden="true" className="size-4 shrink-0" />
+                Admin Login
               </Link>
-            </p>
+            </div>
           </div>
 
           <p className="shrink-0 border-t border-divider pt-3 text-center text-[12px] leading-5 text-muted">
