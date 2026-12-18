@@ -229,12 +229,12 @@ function SignInPage() {
                     Password
                     <span aria-hidden="true" className="ml-1 text-danger">*</span>
                   </label>
-                  <button
-                    type="button"
+                  <Link
+                    to="/forgot-password"
                     className="text-[13px] leading-5 font-medium text-primary hover:text-primary-dark"
                   >
                     Forgot Password?
-                  </button>
+                  </Link>
                 </div>
                 <InputField
                   id="password"
