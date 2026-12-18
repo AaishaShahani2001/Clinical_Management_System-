@@ -18,7 +18,7 @@ import RoleDetails from '../pages/admin/RoleManagement/RoleDetails.jsx'
 import RoleAssignedStaff from '../pages/admin/RoleManagement/RoleAssignedStaff.jsx'
 import PatientList from '../pages/admin/PatientManagement/PatientList.jsx'
 import PatientProfile from '../pages/admin/PatientManagement/PatientProfile.jsx'
-import PatientEdit from '../pages/admin/PatientManagement/PatientEdit.jsx'
+import RegisterPatient from '../pages/receptionist/RegisterPatient/RegisterPatient.jsx'
 import AuditHistory from '../pages/admin/AuditManagement/AuditHistory.jsx'
 import AuditLogs from '../pages/admin/AuditManagement/AuditLogs.jsx'
 import MainLayout from '../layouts/admin/MainLayout.jsx'
@@ -177,16 +177,7 @@ function AppRoutes() {
         <Route path="/receptionist" element={<ReceptionistMainLayout />}>
           {receptionistClinicRoutes}
           <Route path="patients" element={<PatientList />} />
-          <Route
-            path="patients/register"
-            element={
-              <RouteFallback
-                title="Register Patient"
-                message="Patient registration is not available yet. The Front Desk button is ready for that page."
-              />
-            }
-          />
-          <Route path="patients/:patientId/edit" element={<PatientEdit />} />
+          <Route path="patients/:patientId/edit" element={<RegisterPatient />} />
           <Route path="patients/:patientId" element={<PatientProfile />} />
         </Route>
       </Route>

@@ -6,6 +6,13 @@ export const receptionistNavigation = [
 ]
 
 export function findReceptionistNavItem(pathname) {
+  if (pathname.startsWith('/receptionist/patients/register')) {
+    return { label: 'Register Patient', to: '/receptionist/patients/register', icon: 'patients' }
+  }
+  if (pathname.startsWith('/receptionist/patients/') && pathname.endsWith('/edit')) {
+    return { label: 'Edit Patient', to: pathname, icon: 'patients' }
+  }
+
   const exact = receptionistNavigation.find((item) => item.to === pathname)
   if (exact) return exact
 

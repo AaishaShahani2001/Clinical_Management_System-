@@ -21,6 +21,7 @@ import GenerateInvoice from '../pages/common/BillingManagement/GenerateInvoice.j
 import InvoiceDetails from '../pages/common/BillingManagement/InvoiceDetails.jsx'
 import PaymentHistory from '../pages/common/BillingManagement/PaymentHistory.jsx'
 import FrontDeskPage from '../pages/receptionist/FrontDeskPage.jsx'
+import RegisterPatient from '../pages/receptionist/RegisterPatient/RegisterPatient.jsx'
 
 const appointmentRoutes = (
   <>
@@ -60,6 +61,7 @@ export const adminClinicRoutes = (
 export const receptionistClinicRoutes = (
   <>
     <Route index element={<FrontDeskPage />} />
+    <Route path="patients/register" element={<RegisterPatient />} />
     {appointmentRoutes}
     {billingRoutes}
   </>
