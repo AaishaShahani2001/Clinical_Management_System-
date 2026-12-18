@@ -7,11 +7,11 @@ import {
   IdCard,
   Lock,
   Plus,
+  Receipt,
   Shield,
   ShieldCheck,
   Stethoscope,
   UserRound,
-  Users,
 } from 'lucide-react'
 import Button from '../../components/common/Button.jsx'
 import Checkbox from '../../components/common/Checkbox.jsx'
@@ -21,7 +21,7 @@ import { signInPortalWithApi } from '../../features/authentication/portalAuth.js
 
 const portals = [
   { value: 'patient', label: 'Patient', icon: UserRound },
-  { value: 'client', label: 'Client', icon: Users },
+  { value: 'billing', label: 'Billing Staff', icon: Receipt },
   { value: 'receptionist', label: 'Receptionist', icon: Headset },
   { value: 'doctor', label: 'Doctor', icon: Stethoscope },
   { value: 'admin', label: 'Admin', icon: Shield },

@@ -31,6 +31,7 @@ const roleDots = {
   doctor: 'bg-primary',
   receptionist: 'bg-success',
   patient: 'bg-[#64748B]',
+  billing: 'bg-[#7C3AED]',
   client: 'bg-warning',
 }
 
@@ -39,6 +40,7 @@ const permissionBars = {
   doctor: 'bg-primary',
   receptionist: 'bg-success',
   patient: 'bg-[#94A3B8]',
+  billing: 'bg-[#7C3AED]',
   client: 'bg-warning',
 }
 

@@ -30,6 +30,7 @@ import MainLayout from '../layouts/admin/MainLayout.jsx'
 import DoctorMainLayout from '../layouts/doctor/MainLayout.jsx'
 import PatientMainLayout from '../layouts/patient/MainLayout.jsx'
 import ReceptionistMainLayout from '../layouts/receptionist/MainLayout.jsx'
+import BillingStaffMainLayout from '../layouts/billing-staff/MainLayout.jsx'
 import DoctorDashboardPage from '../pages/doctor/DoctorDashboardPage.jsx'
 import DoctorAppointmentsPage from '../pages/doctor/DoctorAppointmentsPage.jsx'
 import DoctorAppointmentDetailsPage from '../pages/doctor/DoctorAppointmentDetailsPage.jsx'
@@ -49,7 +50,7 @@ import { getAdminReturnPath } from '../features/authentication/adminSession.js'
 import useAuth from '../hooks/useAuth.js'
 import { ROLES, hasRole } from '../utils/roles.js'
 import ProtectedRoute from './ProtectedRoute.jsx'
-import { receptionistClinicRoutes } from './clinicRoutes.jsx'
+import { billingRoutes, receptionistClinicRoutes } from './clinicRoutes.jsx'
 
 const adminSections = flattenAdminNavigation().filter(
   (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients' && item.to !== '/admin/staff' && item.to !== '/admin/reports' && item.to !== '/admin/audit' && item.to !== '/admin/audit/logs',
@@ -190,6 +191,24 @@ function AppRoutes() {
           <Route path="patients" element={<PatientList />} />
           <Route path="patients/:patientId/edit" element={<RegisterPatient />} />
           <Route path="patients/:patientId" element={<PatientProfile />} />
+        </Route>
+      </Route>
+
+      <Route
+        element={<ProtectedRoute allowedRoles={[ROLES.BILLING_STAFF]} loginPath="/login" />}
+      >
+        <Route path="/billing-staff" element={<BillingStaffMainLayout />}>
+          <Route index element={<Navigate to="billing" replace />} />
+          {billingRoutes}
+          <Route
+            path="*"
+            element={
+              <RouteFallback
+                title="Page not found"
+                message="This billing portal page is not available yet."
+              />
+            }
+          />
         </Route>
       </Route>
 

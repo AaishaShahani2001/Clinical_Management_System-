@@ -40,6 +40,11 @@ export const permissionGroups = [
   module('patient', 'Patient portal — Registered patient', 'patient.record', 'Medical Record'),
   module('patient', 'Patient portal — Registered patient', 'patient.consultations', 'Consultations'),
   module('patient', 'Patient portal — Registered patient', 'patient.prescriptions', 'Prescriptions'),
+  module('billing', 'Billing portal — Billing staff', 'billing.overview', 'Overview'),
+  module('billing', 'Billing portal — Billing staff', 'billing.history', 'Billing History'),
+  module('billing', 'Billing portal — Billing staff', 'billing.payments', 'Payments'),
+  module('billing', 'Billing portal — Billing staff', 'billing.counter', 'Billing Counter'),
+  module('billing', 'Billing portal — Billing staff', 'billing.invoices', 'Invoices'),
 ]
 
 export const permissionActions = ['view', 'create', 'edit', 'delete']
@@ -151,6 +156,25 @@ export const initialRoles = [
       'admin.dashboard': ['view'],
       'admin.billing': ['view'],
       'patient.profile': ['view'],
+    }),
+  },
+  {
+    id: 'ROL-006',
+    key: 'billing',
+    name: ROLES.BILLING_STAFF,
+    description: 'Invoices, payments, billing history, and the billing counter.',
+    system: true,
+    protected: false,
+    status: ROLE_STATUSES.ACTIVE,
+    assignedUsers: 1,
+    createdAt: '2024-04-08',
+    permissions: grant({
+      'admin.billing': ['view', 'create', 'edit'],
+      'billing.overview': ['view'],
+      'billing.history': ['view'],
+      'billing.payments': ['view', 'create'],
+      'billing.counter': ['view', 'create', 'edit'],
+      'billing.invoices': ['view', 'create', 'edit'],
     }),
   },
 ]
