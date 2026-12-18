@@ -18,6 +18,11 @@ import RoleDetails from '../pages/admin/RoleManagement/RoleDetails.jsx'
 import RoleAssignedStaff from '../pages/admin/RoleManagement/RoleAssignedStaff.jsx'
 import PatientList from '../pages/admin/PatientManagement/PatientList.jsx'
 import PatientProfile from '../pages/admin/PatientManagement/PatientProfile.jsx'
+import DoctorList from '../pages/admin/DoctorManagement/DoctorList.jsx'
+import DoctorForm from '../pages/admin/DoctorManagement/DoctorForm.jsx'
+import Specializations from '../pages/admin/DoctorManagement/Specializations.jsx'
+import Availability from '../pages/admin/DoctorManagement/Availability.jsx'
+import Reports from '../pages/admin/Reports/Reports.jsx'
 import RegisterPatient from '../pages/receptionist/RegisterPatient/RegisterPatient.jsx'
 import AuditHistory from '../pages/admin/AuditManagement/AuditHistory.jsx'
 import AuditLogs from '../pages/admin/AuditManagement/AuditLogs.jsx'
@@ -47,7 +52,7 @@ import ProtectedRoute from './ProtectedRoute.jsx'
 import { receptionistClinicRoutes } from './clinicRoutes.jsx'
 
 const adminSections = flattenAdminNavigation().filter(
-  (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients' && item.to !== '/admin/audit' && item.to !== '/admin/audit/logs',
+  (item) => item.to !== '/admin' && item.to !== '/admin/users' && item.to !== '/admin/roles' && item.to !== '/admin/patients' && item.to !== '/admin/staff' && item.to !== '/admin/reports' && item.to !== '/admin/audit' && item.to !== '/admin/audit/logs',
 )
 
 function toAdminChildPath(path) {
@@ -117,6 +122,12 @@ function AppRoutes() {
           <Route path="audit" element={<AuditHistory />} />
           <Route path="patients" element={<PatientList />} />
           <Route path="patients/:patientId" element={<PatientProfile />} />
+          <Route path="staff" element={<DoctorList />} />
+          <Route path="staff/new" element={<DoctorForm />} />
+          <Route path="staff/specializations" element={<Specializations />} />
+          <Route path="staff/availability" element={<Availability />} />
+          <Route path="staff/:doctorId/edit" element={<DoctorForm />} />
+          <Route path="reports" element={<Reports />} />
           <Route path="roles" element={<RoleManagementLayout />}>
             <Route index element={<RoleManagementPage />} />
             <Route path="new" element={<RoleForm />} />
