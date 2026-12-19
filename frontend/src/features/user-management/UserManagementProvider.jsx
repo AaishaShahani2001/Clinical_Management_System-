@@ -1,9 +1,37 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { initialUsers } from './mockUsers.js'
 import { UserManagementContext } from './userManagementContext.js'
 
+const USERS_KEY = 'cc_user_directory'
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
+}
+
+function cloneUsers(users) {
+  return users.map((user) => ({ ...user }))
+}
+
+function readStoredUsers() {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(USERS_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const users = parsed.filter((user) => user && user.id)
+    return users.length > 0 ? users : null
+  } catch {
+    return null
+  }
+}
+
+function persistUsers(users) {
+  try {
+    localStorage.setItem(USERS_KEY, JSON.stringify(users))
+  } catch {
+    // The in-memory directory still updates when storage is unavailable.
+  }
 }
 
 function nextUserId(users) {
@@ -16,7 +44,11 @@ function nextUserId(users) {
 }
 
 export function UserManagementProvider({ children }) {
-  const [users, setUsers] = useState(() => initialUsers.map((user) => ({ ...user })))
+  const [users, setUsers] = useState(() => cloneUsers(readStoredUsers() || initialUsers))
+
+  useEffect(() => {
+    persistUsers(users)
+  }, [users])
 
   const getUser = useCallback(
     (id) => users.find((user) => user.id === id) ?? null,
@@ -67,6 +99,20 @@ export function UserManagementProvider({ children }) {
     )))
   }, [])
 
+  const assignUsersToRole = useCallback((userIds, roleName) => {
+    const ids = new Set(userIds)
+    setUsers((current) => current.map((user) => (
+      ids.has(user.id) ? { ...user, role: roleName } : user
+    )))
+  }, [])
+
+  const reassignRoleName = useCallback((previousName, nextName) => {
+    if (!previousName || !nextName || previousName === nextName) return
+    setUsers((current) => current.map((user) => (
+      user.role === previousName ? { ...user, role: nextName } : user
+    )))
+  }, [])
+
   const deleteUser = useCallback((id) => {
     setUsers((current) => current.filter((user) => user.id !== id))
   }, [])
@@ -77,8 +123,10 @@ export function UserManagementProvider({ children }) {
     addUser,
     updateUser,
     setUserStatus,
+    assignUsersToRole,
+    reassignRoleName,
     deleteUser,
-  }), [users, getUser, addUser, updateUser, setUserStatus, deleteUser])
+  }), [users, getUser, addUser, updateUser, setUserStatus, assignUsersToRole, reassignRoleName, deleteUser])
 
   return (
     <UserManagementContext.Provider value={value}>

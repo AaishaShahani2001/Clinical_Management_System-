@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { initialRoles } from './mockRoles.js'
 import { RoleManagementContext } from './roleManagementContext.js'
+
+const ROLES_KEY = 'cc_role_directory'
 
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
@@ -23,8 +25,34 @@ function nextRoleId(roles) {
   return `ROL-${String(max + 1).padStart(3, '0')}`
 }
 
+function readStoredRoles() {
+  try {
+    if (typeof localStorage === 'undefined') return null
+    const raw = localStorage.getItem(ROLES_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return null
+    const roles = parsed.filter((role) => role && role.id && role.permissions)
+    return roles.length > 0 ? roles.map(cloneRole) : null
+  } catch {
+    return null
+  }
+}
+
+function persistRoles(roles) {
+  try {
+    localStorage.setItem(ROLES_KEY, JSON.stringify(roles))
+  } catch {
+    // The in-memory directory still updates when storage is unavailable.
+  }
+}
+
 export function RoleManagementProvider({ children }) {
-  const [roles, setRoles] = useState(() => initialRoles.map(cloneRole))
+  const [roles, setRoles] = useState(() => readStoredRoles() || initialRoles.map(cloneRole))
+
+  useEffect(() => {
+    persistRoles(roles)
+  }, [roles])
 
   const getRole = useCallback(
     (id) => roles.find((role) => role.id === id) ?? null,

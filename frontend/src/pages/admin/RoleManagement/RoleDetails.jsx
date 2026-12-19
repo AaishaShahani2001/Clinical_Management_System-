@@ -4,7 +4,8 @@ import { ArrowLeft, Check, Lock, Pencil, Power, Shield, UserPlus, Users } from '
 import Button from '../../../components/common/Button.jsx'
 import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import { ConfirmationDialog } from '../../../components/common/Overlays.jsx'
-import { initialUsers, userInitials } from '../../../features/user-management/mockUsers.js'
+import { userInitials } from '../../../features/user-management/mockUsers.js'
+import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
 import {
   ROLE_STATUSES,
   countPermissions,
@@ -37,8 +38,8 @@ const clinicalKeys = new Set([
   'patient.prescriptions',
 ])
 
-function staffForRole(role) {
-  return initialUsers.filter((user) => user.role === role.name)
+function staffForRole(role, users) {
+  return users.filter((user) => user.role === role.name)
 }
 
 function grantedSections(permissions) {
@@ -60,6 +61,7 @@ function RoleDetails() {
   const { roleId } = useParams()
   const navigate = useNavigate()
   const { getRole, setRoleStatus, deleteRole } = useRoleManagement()
+  const { users } = useUserManagement()
   const role = getRole(roleId)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeactivate, setConfirmDeactivate] = useState(false)
@@ -76,7 +78,7 @@ function RoleDetails() {
     )
   }
 
-  const staff = staffForRole(role)
+  const staff = staffForRole(role, users)
   const preview = staff.slice(0, 4)
   const isActive = role.status === ROLE_STATUSES.ACTIVE
   const selected = countPermissions(role.permissions)
@@ -290,9 +292,19 @@ function RoleDetails() {
               View all
             </button>
             {!role.system && (
-              <Button className="mt-4" variant="danger" onClick={() => setConfirmDelete(true)}>
+              <Button
+                className="mt-4"
+                variant="danger"
+                disabled={staff.length > 0}
+                onClick={() => setConfirmDelete(true)}
+              >
                 Delete role
               </Button>
+            )}
+            {!role.system && staff.length > 0 && (
+              <p className="mt-2 text-label text-muted">
+                Reassign the {staff.length} {staff.length === 1 ? 'account' : 'accounts'} in this role before deleting it.
+              </p>
             )}
           </section>
         </aside>

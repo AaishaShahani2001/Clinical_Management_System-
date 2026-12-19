@@ -7,19 +7,18 @@ import SearchBar from '../../../components/common/SearchBar.jsx'
 import Select from '../../../components/common/Select.jsx'
 import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import Table from '../../../components/common/Table.jsx'
-import { initialUsers, userInitials } from '../../../features/user-management/mockUsers.js'
+import { userInitials } from '../../../features/user-management/mockUsers.js'
+import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
 import {
   ROLE_STATUSES,
   countPermissions,
   formatRoleDate,
   totalPermissionSlots,
 } from './mockRoles.js'
-import { RoleManagementProvider } from './RoleManagementProvider.jsx'
 import { useRoleManagement } from './useRoleManagement.js'
 
 const PAGE_SIZE_OPTIONS = [5, 10]
 const permissionTotal = totalPermissionSlots()
-const departmentCount = new Set(initialUsers.map((user) => user.department).filter(Boolean)).size
 
 const typeOptions = [
   { value: 'system', label: 'System roles' },
@@ -56,14 +55,11 @@ function splitRoleId(id) {
   return { prefix: `#${match[1]}`, number: match[2] }
 }
 
-function rosterMarks(role) {
-  const marks = initialUsers
+function rosterMarks(role, users) {
+  return users
     .filter((user) => user.role === role.name)
     .map((user) => userInitials(user.name))
     .slice(0, 3)
-  if (marks.length > 0) return marks
-  if (role.assignedUsers > 0) return [role.name.slice(0, 2).toUpperCase()]
-  return []
 }
 
 function exportRoles(roles) {
@@ -102,8 +98,8 @@ function SummaryCard({ label, value, icon: Icon, iconClass, accentClass, childre
   )
 }
 
-function AssignedUsers({ role }) {
-  const marks = rosterMarks(role)
+function AssignedUsers({ role, users }) {
+  const marks = rosterMarks(role, users)
   return (
     <span className="inline-flex items-center gap-2">
       {marks.length > 0 && (
@@ -148,16 +144,13 @@ function PermissionMeter({ role }) {
 }
 
 export function RoleManagementLayout() {
-  return (
-    <RoleManagementProvider>
-      <Outlet />
-    </RoleManagementProvider>
-  )
+  return <Outlet />
 }
 
 function RoleManagementPage() {
   const navigate = useNavigate()
   const { roles } = useRoleManagement()
+  const { users } = useUserManagement()
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState('')
   const [page, setPage] = useState(1)
@@ -165,27 +158,32 @@ function RoleManagementPage() {
   const [sortBy, setSortBy] = useState('id')
   const [sortDirection, setSortDirection] = useState('asc')
 
-  const systemCount = roles.filter((role) => role.system).length
-  const customRoles = roles.filter((role) => !role.system)
-  const assignedTotal = roles.reduce((total, role) => total + role.assignedUsers, 0)
-  const coveredUsers = roles
+  const directoryRoles = useMemo(() => roles.map((role) => ({
+    ...role,
+    assignedUsers: users.filter((user) => user.role === role.name).length,
+  })), [roles, users])
+  const departmentCount = new Set(users.map((user) => user.department).filter(Boolean)).size
+  const systemCount = directoryRoles.filter((role) => role.system).length
+  const customRoles = directoryRoles.filter((role) => !role.system)
+  const assignedTotal = directoryRoles.reduce((total, role) => total + role.assignedUsers, 0)
+  const coveredUsers = directoryRoles
     .filter((role) => role.status === ROLE_STATUSES.ACTIVE)
     .reduce((total, role) => total + role.assignedUsers, 0)
   const coverage = assignedTotal === 0 ? 100 : Math.round((coveredUsers / assignedTotal) * 100)
-  const allActive = roles.every((role) => role.status === ROLE_STATUSES.ACTIVE)
+  const allActive = directoryRoles.every((role) => role.status === ROLE_STATUSES.ACTIVE)
   const customHint = customRoles.length
     ? customRoles.slice(0, 2).map((role) => role.name).join(' & ')
     : 'None added yet'
 
   const filteredRoles = useMemo(() => {
     const term = query.trim().toLowerCase()
-    return roles.filter((role) => {
+    return directoryRoles.filter((role) => {
       const matchesQuery = !term || [role.id, role.name, role.description]
         .some((value) => String(value).toLowerCase().includes(term))
       const matchesType = !typeFilter || (typeFilter === 'system' ? role.system : !role.system)
       return matchesQuery && matchesType
     })
-  }, [roles, query, typeFilter])
+  }, [directoryRoles, query, typeFilter])
 
   const sortedRoles = useMemo(() => {
     const list = [...filteredRoles]
@@ -268,7 +266,7 @@ function RoleManagementPage() {
       key: 'assignedUsers',
       label: 'ASSIGNED USERS',
       sortable: true,
-      render: (role) => <AssignedUsers role={role} />,
+      render: (role) => <AssignedUsers role={role} users={users} />,
     },
     {
       key: 'permissions',
@@ -306,13 +304,13 @@ function RoleManagementPage() {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Total defined roles"
-          value={roles.length}
+          value={directoryRoles.length}
           icon={Shield}
           iconClass="bg-primary-light text-primary"
           accentClass="border-t-primary"
         >
           <span className="rounded-full bg-primary-light px-2 py-0.5 text-[11px] font-medium text-primary">
-            {allActive ? 'Active in Clinic' : `${roles.filter((role) => role.status === ROLE_STATUSES.ACTIVE).length} active`}
+            {allActive ? 'Active in Clinic' : `${directoryRoles.filter((role) => role.status === ROLE_STATUSES.ACTIVE).length} active`}
           </span>
           <span className="text-label text-muted">Across {departmentCount} departments</span>
         </SummaryCard>
@@ -456,7 +454,7 @@ function RoleManagementPage() {
           <div>
             <h2 className="text-body font-semibold text-body-text">Clinical role segregation</h2>
             <p className="mt-1 max-w-2xl text-label leading-5 text-muted">
-              System roles stay in the directory, and Clinic Administrator permissions stay locked. Changes on this page remain in the current session.
+              System roles stay in the directory, and Clinic Administrator permissions stay locked. Assigned user counts come from the live user directory.
             </p>
           </div>
         </div>
