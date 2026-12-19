@@ -13,7 +13,9 @@ import {
   totalPermissionSlots,
 } from './mockRoles.js'
 import { useRoleManagement } from './useRoleManagement.js'
+import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
 import { nameError, personName } from '../../../utils/fieldRules.js'
+import { showToast } from '../../../utils/showToast.jsx'
 
 const DESCRIPTION_LIMIT = 240
 
@@ -141,6 +143,7 @@ function RoleFormFields() {
   const { roleId } = useParams()
   const navigate = useNavigate()
   const { roles, getRole, addRole, updateRole } = useRoleManagement()
+  const { reassignRoleName } = useUserManagement()
   const existing = roleId ? getRole(roleId) : null
   const isEdit = Boolean(roleId)
   const locked = Boolean(existing?.protected)
@@ -196,12 +199,16 @@ function RoleFormFields() {
     if (Object.keys(nextErrors).length > 0) return
 
     if (isEdit && existing) {
+      const nextName = values.name.trim()
       updateRole(existing.id, values)
+      if (!existing.system) reassignRoleName(existing.name, nextName)
+      showToast(`${existing.system ? existing.name : nextName} was updated.`)
       navigate(`/admin/roles/${existing.id}`)
       return
     }
 
     const created = addRole(values)
+    showToast(`${created.name} was added. Assign users from this role or from Add User.`)
     navigate(`/admin/roles/${created.id}`)
   }
 

@@ -14,6 +14,12 @@ export const userRoleOptions = [
   { value: ROLES.PATIENT, label: ROLES.PATIENT },
 ]
 
+export function roleOptionsFromDirectory(roles = [], currentRole = '') {
+  return roles
+    .filter((role) => role.status === 'active' || role.name === currentRole)
+    .map((role) => ({ value: role.name, label: role.name }))
+}
+
 export const userStatusOptions = [
   { value: USER_STATUSES.ACTIVE, label: 'Active' },
   { value: USER_STATUSES.INACTIVE, label: 'Inactive' },

@@ -10,12 +10,14 @@ import {
   USER_STATUSES,
   departmentOptions,
   joinUserName,
+  roleOptionsFromDirectory,
   splitUserName,
-  userRoleOptions,
   userStatusOptions,
 } from '../../../features/user-management/mockUsers.js'
 import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
+import { useRoleManagement } from '../RoleManagement/useRoleManagement.js'
 import { localPhone, nameError, personName, phoneError } from '../../../utils/fieldRules.js'
+import { showToast } from '../../../utils/showToast.jsx'
 
 const provisionStatuses = userStatusOptions.filter((option) => option.value !== USER_STATUSES.PENDING)
 
@@ -116,7 +118,9 @@ function UserFormFields() {
   const navigate = useNavigate()
   const fileRef = useRef(null)
   const { users, getUser, addUser, updateUser } = useUserManagement()
+  const { roles } = useRoleManagement()
   const existing = userId ? getUser(userId) : null
+  const roleOptions = roleOptionsFromDirectory(roles, existing?.role)
   const isEdit = Boolean(userId)
   const [values, setValues] = useState(() => (
     existing ? valuesFromUser(existing) : emptyValues(users)
@@ -181,12 +185,14 @@ function UserFormFields() {
 
     if (isEdit && existing) {
       updateUser(existing.id, payload)
-      navigate(`/admin/users/${existing.id}`)
+      showToast(`${payload.name} was updated.`)
+      navigate('/admin/users')
       return
     }
 
     const created = addUser(payload)
-    navigate(`/admin/users/${created.id}`)
+    showToast(`${created.name} was added to the directory.`)
+    navigate('/admin/users')
   }
 
   if (isEdit && !existing) {
@@ -384,8 +390,8 @@ function UserFormFields() {
               value={values.role}
               onChange={(value) => updateField('role', value)}
               placeholder="Select system authorization level"
-              options={userRoleOptions}
-              helperText="Select a role to view specific electronic medical record clearances."
+              options={roleOptions}
+              helperText="This is the same role assignment used in Role Management. The account appears in that role’s assigned staff list."
               required
               error={errors.role}
             />

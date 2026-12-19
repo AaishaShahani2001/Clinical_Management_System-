@@ -12,12 +12,12 @@ import { ConfirmationDialog } from '../../../components/common/Overlays.jsx'
 import { ROLES } from '../../../utils/roles.js'
 import {
   USER_STATUSES,
+  roleOptionsFromDirectory,
   userInitials,
-  userRoleOptions,
   userStatusOptions,
 } from '../../../features/user-management/mockUsers.js'
-import { UserManagementProvider } from '../../../features/user-management/UserManagementProvider.jsx'
 import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
+import { useRoleManagement } from '../RoleManagement/useRoleManagement.js'
 
 const PAGE_SIZE_OPTIONS = [5, 8, 10]
 
@@ -62,23 +62,21 @@ function exportUsers(users) {
 }
 
 export function UserManagementLayout() {
-  return (
-    <UserManagementProvider>
-      <Outlet />
-    </UserManagementProvider>
-  )
+  return <Outlet />
 }
 
 function UserManagementPage() {
   const navigate = useNavigate()
   const { users, setUserStatus, deleteUser } = useUserManagement()
+  const { roles } = useRoleManagement()
+  const roleOptions = roleOptionsFromDirectory(roles)
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(8)
   const [sortBy, setSortBy] = useState('id')
-  const [sortDirection, setSortDirection] = useState('asc')
+  const [sortDirection, setSortDirection] = useState('desc')
   const [pendingDelete, setPendingDelete] = useState(null)
 
   const filteredUsers = useMemo(() => {
@@ -284,7 +282,7 @@ function UserManagementPage() {
             </span>
           </div>
           <p className="mt-2 text-[28px] leading-none font-semibold text-body-text">{users.length}</p>
-          <p className="mt-3 text-label text-muted">Across {userRoleOptions.length} clinical roles</p>
+          <p className="mt-3 text-label text-muted">Across {roleOptions.length} clinical roles</p>
         </article>
 
         <article className="rounded-[12px] border border-divider bg-white p-4">
@@ -324,7 +322,7 @@ function UserManagementPage() {
               <Shield aria-hidden="true" className="size-4" strokeWidth={1.8} />
             </span>
           </div>
-          <p className="mt-2 text-[28px] leading-none font-semibold text-body-text">{userRoleOptions.length}</p>
+          <p className="mt-2 text-[28px] leading-none font-semibold text-body-text">{roles.length}</p>
           <div className="mt-3 flex items-center justify-between gap-3">
             <span className="text-label text-muted">RBAC defined roles</span>
             <span className="rounded-full bg-primary-light px-2 py-0.5 text-[11px] font-medium text-primary">Strict access</span>
@@ -348,7 +346,7 @@ function UserManagementPage() {
               value={roleFilter}
               onChange={updateRole}
               placeholder="All roles"
-              options={userRoleOptions}
+              options={roleOptions}
               className="lg:w-48"
             />
             <Select
