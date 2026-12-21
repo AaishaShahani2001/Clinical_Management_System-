@@ -1,114 +1,121 @@
-# Clinical Management System — Frontend
+# Clinical Management System
 
-React frontend for the CuraClinic / Fuchsius clinical suite. Sign-in, role portals, and clinic records run in the browser with mock accounts and demo data. There is no backend required to use the screens below.
+Fuchsius clinical suite with a React frontend and an Express / Prisma / MySQL API. Sign-in, user management, role management, patient registration, and audit screens use the API. Some clinic screens still use browser demo data.
 
 ## Stack
 
-- React 19 and Vite
-- React Router 7
-- Tailwind CSS 4
-- Axios (used only when a login API is reachable; otherwise sign-in falls back to the mock accounts)
+- Frontend: React 19, Vite, React Router 7, Tailwind CSS 4, Axios
+- Backend: Node.js, Express, Prisma 7, MySQL, JWT
 
-## Run
+## Run locally
+
+Start MySQL, then the API, then the frontend.
+
+### Backend
 
 ```bash
+cd backend
 npm install
+copy .env.example .env
+```
+
+Set `DATABASE_URL`, `JWT_SECRET`, and the `SEED_*` values in `backend/.env`. Do not commit `.env`.
+
+```bash
+npx prisma migrate dev
+npx prisma generate
+npx prisma db seed
 npm run dev
 ```
 
-The dev server is usually at `http://localhost:5173`.
+The API listens on `http://localhost:5000`. Health check: `GET http://localhost:5000/api/v1/health`.
 
-| Script | What it does |
-| --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Production build |
-| `npm run preview` | Preview the production build |
-| `npm run lint` | Run ESLint |
+### Frontend
 
-Copy `.env.example` to `.env` if you point Axios at an API. `VITE_API_BASE_URL` defaults to `http://localhost:5000/api`. Portal sign-in still works when that server is offline.
+```bash
+cd frontend
+npm install
+copy .env.example .env
+npm run dev
+```
 
-## Sign in
+The app is usually at `http://localhost:5173`. `VITE_API_BASE_URL` should be `http://localhost:5000/api/v1`. Sign-in requires the API.
 
-Shared sign-in is at `/login`. Choose **Patient**, **Billing Staff**, **Receptionist**, or **Doctor**, then use that role’s account. The **Admin** chip opens `/admin/login`.
+## Demo accounts
 
-These accounts are for local development only. They are not production security.
+These accounts are for local development only. They come from the seed file and the current `SEED_*` values.
 
-| Role | Name | Email or id | Password | Portal |
+| Role | Name | Email | Password | Portal |
 | --- | --- | --- | --- | --- |
-| Clinic Administrator | Dr. Sarah Jenkins | `admin@fuchsius.com` or `admin` | `Admin@12345` | `/admin` |
-| Receptionist | Nadeesha Perera | `receptionist@fuchsius.com` | `Reception@12345` | `/receptionist` |
-| Billing Staff | Kavindi Jayawardena | `billing@fuchsius.com` or `BIL-001` | `Billing@12345` | `/billing-staff/billing` |
-| Doctor | Dr. Kamal Silva | `doctor@gmail.com` | `doctor@1234` | `/doctor` |
-| Doctor | Dr. Nimal Perera | `dr.nimal@fuchsius.com` | `Doctor@12345` | `/doctor` |
-| Patient | Amaya Fernando | `patient@gmail.com` | `patient@1234` | `/patient` |
-| Patient | Kavindu Silva | `kavindu.silva@example.com` or `P-1042` | `Patient@12345` | `/patient` |
+| Clinic Administrator | Dr. Sarah Jenkins | `admin@fuchsius.com` | `Admin@12345` | `/admin` |
+| Receptionist | Nadeesha Perera | `receptionist@fuchsius.com` | `Demo@12345` | `/receptionist` |
+| Billing Staff | Kavindi Jayawardena | `billing@fuchsius.com` | `Demo@12345` | `/billing-staff` |
+| Doctor | Dr. Kamal Silva | `doctor@gmail.com` | `Demo@12345` | `/doctor` |
+| Patient | Amaya Fernando | `patient@gmail.com` | `Demo@12345` | `/patient` |
+| Visitor | Demo Visitor | `visitor@fuchsius.com` | `Demo@12345` | Cannot sign in until an admin assigns a role |
 
-Sources: `src/features/authentication/config/mockCredentials.js` and `src/features/authentication/adminCredentials.js`.
+Shared sign-in is `/login`. Admin sign-in is `/admin/login`. Visitor, pending, inactive, and suspended accounts cannot open a portal.
 
-Each portal only opens for its own role. Logout returns to the matching sign-in page.
+## Patient registration and signup
 
-## What each portal includes
+Receptionist registration saves the patient in MySQL and does not create a login.
 
-Public pages: Home, About, Contact, Sign in, Forgot password, Reset password, and Sign up.
+Signup checks the email:
 
-**Admin** (`/admin`) — Fuchsius admin portal.
+- If that email belongs to one unlinked patient, the account is created as **Patient**, linked to that record, and can sign in to `/patient`.
+- If a person signs up first and the receptionist later registers a patient with the same email, the existing Visitor account becomes **Patient** and is linked to the new record.
+- If the email is not on a patient record, the account is stored as **Visitor** with **Pending** status and appears in Admin User Management. An administrator assigns the role before that person can sign in.
 
-- Dashboard with clinic KPI cards, revenue, doctor performance, and recent activity
-- User Management and Role Management, including the Billing Staff role
-- Doctor & Staff Management (list, add, edit, specializations, availability)
-- Patient Management (view only)
-- Reports & Analytics
-- Audit History and Audit Logs
+Email verification is not required for this flow.
 
-Appointment Management, Medical Records, Billing & Payments, and Clinic Settings are still placeholders in the admin sidebar.
+## Portals
 
-**Receptionist** (`/receptionist`) — front desk.
+Public pages: Home, About, Contact, Sign in, Sign up, Forgot password, and Reset password.
 
-- Front Desk
-- Patient list, patient profile, and a 4-step Register / Edit Patient form
-- Appointments, booking, schedule, details, and reschedule
-- Billing pages are also available under `/receptionist/billing`
+**Admin** (`/admin`)
 
-Patient records added at the front desk stay in this browser (`localStorage`).
+- Dashboard
+- User Management and Role Management
+- Patient Management from the API
+- Audit History and Audit Logs from the API
+- Doctor and staff screens
+- Reports
 
-**Billing Staff** (`/billing-staff`) — billing portal.
+Appointment Management, Medical Records, Billing and Payments, and Clinic Settings are still placeholders in the admin sidebar.
 
-- Overview
-- Billing History
-- Payments
-- Billing Counter
-- Generate Invoice and invoice details
+**Receptionist** (`/receptionist`)
 
-**Doctor** (`/doctor`) — dashboard, appointments, consultations, consultation history, medical records, prescriptions, and Rx history.
+- Front desk
+- Patient list, profile, and the four-step Register / Edit Patient form, saved through the API
+- Appointments and billing screens still use browser demo data
 
-**Patient** (`/patient`) — dashboard, profile, medical record, consultations, and prescriptions.
+**Billing Staff** (`/billing-staff`) — overview, history, payments, counter, and invoices. These screens still use browser demo data.
 
-Clinic invoices, payments, doctors, and appointments use the demo data in `src/features/other-modules/`. Changes stay in this browser.
+**Doctor** (`/doctor`) — dashboard, appointments, consultations, medical records, and prescriptions. These screens still use browser demo data.
+
+**Patient** (`/patient`) — dashboard, profile, medical record, consultations, and prescriptions. The linked patient record is loaded from the API after sign-in.
+
+## API
+
+All routes are under `/api/v1`.
+
+| Area | Routes |
+| --- | --- |
+| Health | `GET /health` |
+| Auth | `POST /auth/signup`, `POST /auth/login`, `GET /auth/me`, `POST /auth/logout` |
+| Users | `GET/POST /users`, `GET/PUT/DELETE /users/:id`, `PATCH /users/:id/role`, `PATCH /users/:id/status` |
+| Roles | `GET/POST /roles`, `GET/PUT/DELETE /roles/:id`, `PUT /roles/:id/permissions` |
+| Permissions | `GET /permissions` |
+| Patients | `GET/POST /patients`, `GET/PUT /patients/:id`, `PATCH /patients/:id/status` |
+| Audit | `GET /audit-history`, `GET /audit-logs` |
+
+Success responses use `{ success, message, data }`. Errors use `{ success: false, message, errors }`.
 
 ## Folders
 
 ```text
-src/
-  assets/                 images
-  components/common/      shared form, table, and feedback components
-  components/project-specific/
-  features/
-    authentication/       mock accounts, sessions, admin sign-in
-    user-management/      admin user directory
-    other-modules/        clinic, billing, and appointment demo data
-    clinical/             doctor and patient clinical data
-    audit-management/
-  hooks/
-  layouts/                admin, receptionist, billing-staff, doctor, patient, header, footer
-  pages/
-    common/               home, about, contact, sign-in
-    admin/
-    receptionist/         front desk, register patient, appointments
-    billing-staff/        billing management
-    doctor/
-    patient/
-  routes/                 AppRoutes and protected routes
-  services/               Axios client
-  styles/                 Tailwind entry and design tokens
-  utils/
+frontend/     React app
+backend/      Express API, Prisma schema, migrations, and seed
 ```
+
+More detail is in `frontend/README.md` and `backend/README.md`.
