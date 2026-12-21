@@ -1,124 +1,75 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { initialUsers } from './mockUsers.js'
+import api from '../../services/api.js'
 import { UserManagementContext } from './userManagementContext.js'
 
-const USERS_KEY = 'cc_user_directory'
-
-function todayISO() {
-  return new Date().toISOString().slice(0, 10)
-}
-
-function cloneUsers(users) {
-  return users.map((user) => ({ ...user }))
-}
-
-function readStoredUsers() {
-  try {
-    if (typeof localStorage === 'undefined') return null
-    const raw = localStorage.getItem(USERS_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return null
-    const users = parsed.filter((user) => user && user.id)
-    return users.length > 0 ? users : null
-  } catch {
-    return null
-  }
-}
-
-function persistUsers(users) {
-  try {
-    localStorage.setItem(USERS_KEY, JSON.stringify(users))
-  } catch {
-    // The in-memory directory still updates when storage is unavailable.
-  }
-}
-
-function nextUserId(users) {
-  const max = users.reduce((highest, user) => {
-    const number = Number(String(user.id).replace(/\D/g, ''))
-    return Number.isFinite(number) ? Math.max(highest, number) : highest
-  }, 1000)
-
-  return `USR-${max + 1}`
+function readError(error, fallback) {
+  return error?.response?.data?.message || fallback
 }
 
 export function UserManagementProvider({ children }) {
-  const [users, setUsers] = useState(() => cloneUsers(readStoredUsers() || initialUsers))
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  const refreshUsers = useCallback(async () => {
+    setLoading(true)
+    try {
+      const response = await api.get('/users')
+      setUsers(response.data?.data?.users || [])
+      setError('')
+    } catch (err) {
+      setError(readError(err, 'Unable to load users.'))
+    } finally {
+      setLoading(false)
+    }
+  }, [])
 
   useEffect(() => {
-    persistUsers(users)
-  }, [users])
+    refreshUsers()
+  }, [refreshUsers])
 
   const getUser = useCallback(
     (id) => users.find((user) => user.id === id) ?? null,
     [users],
   )
 
-  const addUser = useCallback((draft) => {
-    const record = {
-      id: nextUserId(users),
-      name: draft.name.trim(),
-      email: draft.email.trim(),
-      phone: draft.phone.trim(),
-      role: draft.role,
-      status: draft.status,
-      department: draft.department?.trim() || '',
-      designation: draft.designation?.trim() || '',
-      licenseId: draft.licenseId?.trim() || '',
-      photo: draft.photo || '',
-      lastLogin: '—',
-      createdAt: todayISO(),
-    }
-
-    setUsers((current) => [record, ...current])
+  const addUser = useCallback(async (draft) => {
+    const response = await api.post('/users', draft)
+    const record = response.data?.data?.user
+    await refreshUsers()
     return record
-  }, [users])
+  }, [refreshUsers])
 
-  const updateUser = useCallback((id, changes) => {
-    setUsers((current) => current.map((user) => (
-      user.id === id
-        ? {
-            ...user,
-            ...changes,
-            name: changes.name?.trim() ?? user.name,
-            email: changes.email?.trim() ?? user.email,
-            phone: changes.phone?.trim() ?? user.phone,
-            department: changes.department?.trim() ?? user.department,
-            designation: changes.designation?.trim() ?? user.designation,
-            licenseId: changes.licenseId?.trim() ?? user.licenseId,
-            photo: changes.photo ?? user.photo,
-          }
-        : user
-    )))
-  }, [])
+  const updateUser = useCallback(async (id, changes) => {
+    const response = await api.put(`/users/${id}`, changes)
+    await refreshUsers()
+    return response.data?.data?.user
+  }, [refreshUsers])
 
-  const setUserStatus = useCallback((id, status) => {
-    setUsers((current) => current.map((user) => (
-      user.id === id ? { ...user, status } : user
-    )))
-  }, [])
+  const setUserStatus = useCallback(async (id, status) => {
+    await api.patch(`/users/${id}/status`, { status })
+    await refreshUsers()
+  }, [refreshUsers])
 
-  const assignUsersToRole = useCallback((userIds, roleName) => {
-    const ids = new Set(userIds)
-    setUsers((current) => current.map((user) => (
-      ids.has(user.id) ? { ...user, role: roleName } : user
-    )))
-  }, [])
+  const assignUsersToRole = useCallback(async (userIds, roleName) => {
+    await Promise.all(userIds.map((id) => api.patch(`/users/${id}/role`, { role: roleName })))
+    await refreshUsers()
+  }, [refreshUsers])
 
-  const reassignRoleName = useCallback((previousName, nextName) => {
-    if (!previousName || !nextName || previousName === nextName) return
-    setUsers((current) => current.map((user) => (
-      user.role === previousName ? { ...user, role: nextName } : user
-    )))
-  }, [])
+  const reassignRoleName = useCallback(async () => {
+    await refreshUsers()
+  }, [refreshUsers])
 
-  const deleteUser = useCallback((id) => {
-    setUsers((current) => current.filter((user) => user.id !== id))
-  }, [])
+  const deleteUser = useCallback(async (id) => {
+    await api.delete(`/users/${id}`)
+    await refreshUsers()
+  }, [refreshUsers])
 
   const value = useMemo(() => ({
     users,
+    loading,
+    error,
+    refreshUsers,
     getUser,
     addUser,
     updateUser,
@@ -126,7 +77,7 @@ export function UserManagementProvider({ children }) {
     assignUsersToRole,
     reassignRoleName,
     deleteUser,
-  }), [users, getUser, addUser, updateUser, setUserStatus, assignUsersToRole, reassignRoleName, deleteUser])
+  }), [users, loading, error, refreshUsers, getUser, addUser, updateUser, setUserStatus, assignUsersToRole, reassignRoleName, deleteUser])
 
   return (
     <UserManagementContext.Provider value={value}>

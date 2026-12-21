@@ -12,7 +12,9 @@ import {
 } from 'lucide-react'
 import Button from '../../components/common/Button.jsx'
 import Checkbox from '../../components/common/Checkbox.jsx'
+import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
+import { signUpWithApi } from '../../features/authentication/portalAuth.js'
 
 const initialValues = {
   fullName: '',
@@ -70,6 +72,11 @@ function validateSignUp(values) {
 function SignUpPage() {
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+  const [feedback, setFeedback] = useState('')
+  const [feedbackType, setFeedbackType] = useState('error')
+  const [registered, setRegistered] = useState(false)
+  const [patientAccount, setPatientAccount] = useState(false)
 
   function updateField(field, value) {
     setValues((current) => ({ ...current, [field]: value }))
@@ -81,10 +88,41 @@ function SignUpPage() {
     })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validateSignUp(values)
     setErrors(nextErrors)
+    setFeedback('')
+    if (Object.keys(nextErrors).length > 0 || submitting) return
+
+    setSubmitting(true)
+    const result = await signUpWithApi({
+      fullName: values.fullName.trim(),
+      email: values.email.trim(),
+      phone: values.phone.trim(),
+      password: values.password,
+      confirmPassword: values.confirmPassword,
+    })
+    setSubmitting(false)
+
+    if (!result.ok) {
+      const fieldErrors = {}
+      result.errors.forEach((error) => {
+        if (error?.field && error?.message) fieldErrors[error.field] = error.message
+      })
+      if (Object.keys(fieldErrors).length > 0) {
+        setErrors((current) => ({ ...current, ...fieldErrors }))
+      }
+      setFeedbackType('error')
+      setFeedback(result.message)
+      return
+    }
+
+    setRegistered(true)
+    setPatientAccount(result.user?.roleKey === 'patient')
+    setFeedbackType('success')
+    setFeedback(result.message)
+    setValues(initialValues)
   }
 
   return (
@@ -140,6 +178,14 @@ function SignUpPage() {
           </p>
 
           <form className="mt-4 flex flex-col gap-3" onSubmit={handleSubmit} noValidate>
+            {feedback && <Feedback type={feedbackType} message={feedback} />}
+            {registered && (
+              <p className="text-label leading-5 text-muted">
+                {patientAccount
+                  ? 'You can sign in to the Patient Portal with this email and password.'
+                  : 'You can sign in after an administrator assigns your role and activates the account.'}
+              </p>
+            )}
             <InputField
               id="fullName"
               name="fullName"
@@ -228,7 +274,7 @@ function SignUpPage() {
               }
             />
 
-            <Button type="submit" className="mt-1 w-full">
+            <Button type="submit" loading={submitting} loadingText="Creating account..." className="mt-1 w-full">
               Create Account
               <ArrowRight aria-hidden="true" className="size-4" />
             </Button>

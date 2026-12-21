@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Download, RefreshCw, Shield, ShieldAlert, X } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
 import DateRangePicker from '../../../components/common/DateRangePicker.jsx'
@@ -12,8 +12,8 @@ import {
   AUDIT_STATUSES,
   auditStatusOptions,
   formatAuditFullDate,
-  mockAuditLogs,
 } from '../../../features/audit-management/data/mockAuditLogs.js'
+import { fetchAuditLogs, optionList, rangeToDates } from '../../../services/auditService.js'
 
 const PAGE_SIZE_OPTIONS = [5, 8, 10]
 
@@ -41,40 +41,6 @@ const emptyFilters = {
   customEnd: '',
 }
 
-function uniqueOptions(records, key) {
-  return [...new Set(records.map((record) => record[key]).filter(Boolean))]
-    .map((value) => ({ value, label: value }))
-}
-
-function withinRange(record, filters) {
-  if (filters.range === 'all') return true
-  const date = new Date(`${record.date}T00:00:00`)
-  if (Number.isNaN(date.getTime())) return false
-  if (filters.range === 'custom') {
-    if (!filters.customStart && !filters.customEnd) return true
-    if (filters.customStart && date < new Date(`${filters.customStart}T00:00:00`)) return false
-    if (filters.customEnd && date > new Date(`${filters.customEnd}T00:00:00`)) return false
-    return true
-  }
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const start = new Date(today)
-  start.setDate(start.getDate() - (filters.range === '30' ? 29 : 6))
-  return date >= start && date <= today
-}
-
-function matches(record, filters) {
-  const term = filters.query.trim().toLowerCase()
-  const matchesQuery = !term || [record.id, record.actor, record.action, record.module, record.description, record.resource]
-    .some((value) => String(value).toLowerCase().includes(term))
-  return matchesQuery
-    && (!filters.role || record.role === filters.role)
-    && (!filters.action || record.action === filters.action)
-    && (!filters.moduleName || record.module === filters.moduleName)
-    && (!filters.status || record.status === filters.status)
-    && withinRange(record, filters)
-}
-
 function exportLogs(records) {
   const headers = ['Log ID', 'User', 'Role', 'Action', 'Module', 'Description', 'Date', 'Time', 'IP address', 'Status']
   const lines = records.map((record) => [
@@ -94,24 +60,55 @@ function AuditLogs() {
   const [applied, setApplied] = useState(emptyFilters)
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(5)
-  const [selectedId, setSelectedId] = useState(mockAuditLogs[0]?.id ?? null)
+  const [selectedId, setSelectedId] = useState(null)
+  const [records, setRecords] = useState([])
+  const [filterOptions, setFilterOptions] = useState({ roles: [], actions: [], modules: [] })
+  const [pagination, setPagination] = useState({ page: 1, limit: 5, total: 0, totalPages: 1 })
+  const [summary, setSummary] = useState({ total: 0, successful: 0, failed: 0, warning: 0 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
-  const roleOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'role'), [])
-  const actionOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'action'), [])
-  const moduleOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'module'), [])
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetchAuditLogs({
+      search: applied.query.trim() || undefined,
+      role: applied.role || undefined,
+      action: applied.action || undefined,
+      module: applied.moduleName || undefined,
+      status: applied.status || undefined,
+      page,
+      limit: pageSize,
+      ...rangeToDates(applied.range, applied.customStart, applied.customEnd),
+    }).then((result) => {
+      if (cancelled) return
+      setRecords(result.records)
+      setFilterOptions(result.filters)
+      setPagination(result.pagination)
+      setSummary(result.summary)
+      setError(result.ok ? '' : result.message)
+      setLoading(false)
+      if (result.records.length && !result.records.some((record) => record.id === selectedId)) {
+        setSelectedId(result.records[0].id)
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [applied, page, pageSize, reloadKey])
 
-  const filtered = useMemo(
-    () => mockAuditLogs.filter((record) => matches(record, applied)),
-    [applied],
-  )
+  const roleOptions = useMemo(() => optionList(filterOptions.roles), [filterOptions.roles])
+  const actionOptions = useMemo(() => optionList(filterOptions.actions), [filterOptions.actions])
+  const moduleOptions = useMemo(() => optionList(filterOptions.modules), [filterOptions.modules])
 
-  const successCount = filtered.filter((record) => record.status === AUDIT_STATUSES.SUCCESS).length
-  const failedCount = filtered.filter((record) => record.status === AUDIT_STATUSES.FAILED).length
-  const warningCount = filtered.filter((record) => record.status === AUDIT_STATUSES.WARNING).length
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const currentPage = Math.min(page, totalPages)
-  const pageRecords = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
-  const selected = selectedId ? filtered.find((record) => record.id === selectedId) || null : null
+  const successCount = summary.successful
+  const failedCount = summary.failed
+  const warningCount = summary.warning
+  const totalPages = pagination.totalPages
+  const currentPage = pagination.page
+  const pageRecords = records
+  const selected = selectedId ? records.find((record) => record.id === selectedId) || null : null
   const filtersActive = Boolean(
     applied.query || applied.role || applied.action || applied.moduleName || applied.status || applied.range !== 'all',
   )
@@ -129,6 +126,20 @@ function AuditLogs() {
     setDraft(emptyFilters)
     setApplied(emptyFilters)
     setPage(1)
+  }
+
+  async function exportCurrentLogs() {
+    const result = await fetchAuditLogs({
+      search: applied.query.trim() || undefined,
+      role: applied.role || undefined,
+      action: applied.action || undefined,
+      module: applied.moduleName || undefined,
+      status: applied.status || undefined,
+      page: 1,
+      limit: 100,
+      ...rangeToDates(applied.range, applied.customStart, applied.customEnd),
+    })
+    exportLogs(result.records)
   }
 
   const columns = [
@@ -201,13 +212,13 @@ function AuditLogs() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" icon={<RefreshCw />} onClick={resetFilters}>Refresh</Button>
-          <Button icon={<Download />} onClick={() => exportLogs(filtered)}>Export Logs</Button>
+          <Button variant="secondary" icon={<RefreshCw />} onClick={() => setReloadKey((current) => current + 1)}>Refresh</Button>
+          <Button icon={<Download />} onClick={exportCurrentLogs}>Export Logs</Button>
         </div>
       </div>
 
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total audit events" value={filtered.length} hint="In the current result" icon={Shield} tone="text-primary bg-primary-light" />
+        <StatCard label="Total audit events" value={summary.total} hint="In the current result" icon={Shield} tone="text-primary bg-primary-light" />
         <StatCard label="Successful actions" value={successCount} hint="Completed events" icon={Shield} tone="text-success bg-[#DCFCE7]" valueClass="text-success" />
         <StatCard label="Failed actions" value={failedCount} hint="Sign-in and access failures" icon={ShieldAlert} tone="text-danger bg-[#FEE2E2]" valueClass="text-danger" />
         <StatCard label="Security alerts" value={warningCount} hint="Warning events" icon={AlertTriangle} tone="text-[#B45309] bg-[#FEF3C7]" valueClass="text-[#B45309]" />
@@ -258,19 +269,24 @@ function AuditLogs() {
           <h2 className="text-section-heading font-semibold text-body-text">Immutable system audit trail</h2>
           <p className="mt-1 text-label text-muted">Directory records for the current filter. Select a row to inspect it.</p>
           <div className="mt-4">
-            <Table
-              columns={columns}
-              data={pageRecords}
-              rowKey="id"
-              selectedRowKey={selected?.id}
-              onRowClick={(record) => setSelectedId(record.id)}
-              emptyVariant={filtersActive ? 'no-results' : 'no-data'}
-              emptyTitle={filtersActive ? 'No matching logs' : 'No audit logs'}
-              emptyDescription={filtersActive ? 'Try another role, action, module, status, or date range.' : 'Audit events will appear in this table.'}
-              emptyAction={filtersActive ? <Button variant="secondary" onClick={resetFilters}>Reset filters</Button> : null}
-            />
+            {error ? (
+              <p className="rounded-[10px] border border-danger/20 bg-danger-light px-3 py-2 text-label text-danger">{error}</p>
+            ) : (
+              <Table
+                columns={columns}
+                data={pageRecords}
+                rowKey="id"
+                selectedRowKey={selected?.id}
+                onRowClick={(record) => setSelectedId(record.id)}
+                loading={loading}
+                emptyVariant={filtersActive ? 'no-results' : 'no-data'}
+                emptyTitle={filtersActive ? 'No matching logs' : 'No audit logs'}
+                emptyDescription={filtersActive ? 'Try another role, action, module, status, or date range.' : 'Audit events will appear in this table.'}
+                emptyAction={filtersActive ? <Button variant="secondary" onClick={resetFilters}>Reset filters</Button> : null}
+              />
+            )}
           </div>
-          {filtered.length > 0 && (
+          {pagination.total > 0 && (
             <div className="mt-4 flex flex-col gap-3 border-t border-divider pt-4 lg:flex-row lg:items-center lg:justify-between">
               <label className="inline-flex items-center gap-2 text-label text-muted">
                 Rows per page
@@ -290,7 +306,7 @@ function AuditLogs() {
                 className="border-t-0 pt-0 sm:w-auto"
                 currentPage={currentPage}
                 totalPages={totalPages}
-                totalItems={filtered.length}
+                totalItems={pagination.total}
                 itemsPerPage={pageSize}
                 onPageChange={setPage}
               />

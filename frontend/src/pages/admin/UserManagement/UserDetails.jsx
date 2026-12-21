@@ -56,9 +56,17 @@ function SectionCard({ icon: Icon, title, aside, children }) {
 function UserDetails() {
   const { userId } = useParams()
   const navigate = useNavigate()
-  const { getUser, setUserStatus, deleteUser } = useUserManagement()
+  const { loading, getUser, setUserStatus, deleteUser } = useUserManagement()
   const user = getUser(userId)
   const [confirmDelete, setConfirmDelete] = useState(false)
+
+  if (loading && !user) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading user...</p>
+      </section>
+    )
+  }
 
   if (!user) {
     return (
@@ -92,12 +100,12 @@ function UserDetails() {
     },
   ]
 
-  function toggleStatus() {
-    setUserStatus(user.id, isActive ? USER_STATUSES.INACTIVE : USER_STATUSES.ACTIVE)
+  async function toggleStatus() {
+    await setUserStatus(user.id, isActive ? USER_STATUSES.INACTIVE : USER_STATUSES.ACTIVE)
   }
 
-  function confirmRemoval() {
-    deleteUser(user.id)
+  async function confirmRemoval() {
+    await deleteUser(user.id)
     navigate('/admin/users', { replace: true })
   }
 
@@ -176,6 +184,8 @@ function UserDetails() {
               <InfoField label="Last name" value={name.lastName} />
               <InfoField label="Email address" value={user.email} />
               <InfoField label="Direct phone" value={user.phone} />
+              <InfoField label="Email verification" value={user.emailVerified ? 'Verified' : 'Not verified'} />
+              <InfoField label="Linked patient" value={user.linkedPatientCode || 'Not linked'} />
             </dl>
           </SectionCard>
 

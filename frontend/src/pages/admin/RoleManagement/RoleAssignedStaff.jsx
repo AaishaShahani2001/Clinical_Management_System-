@@ -24,7 +24,7 @@ const PAGE_SIZE = 8
 function RoleAssignedStaff() {
   const { roleId } = useParams()
   const navigate = useNavigate()
-  const { getRole } = useRoleManagement()
+  const { loading: rolesLoading, getRole } = useRoleManagement()
   const { users, assignUsersToRole } = useUserManagement()
   const role = getRole(roleId)
   const [query, setQuery] = useState('')
@@ -61,6 +61,14 @@ function RoleAssignedStaff() {
     })
   }, [roster, query, department, status])
 
+  if (rolesLoading && !role) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading role...</p>
+      </section>
+    )
+  }
+
   if (!role) {
     return (
       <section className="rounded-[12px] border border-divider bg-white p-6">
@@ -85,18 +93,22 @@ function RoleAssignedStaff() {
     ))
   }
 
-  function assignSelected() {
+  async function assignSelected() {
     if (selectedIds.length === 0) return
-    assignUsersToRole(selectedIds, role.name)
-    showToast(
-      selectedIds.length === 1
-        ? `1 account was assigned to ${role.name}.`
-        : `${selectedIds.length} accounts were assigned to ${role.name}.`,
-    )
-    setSelectedIds([])
-    setAssignQuery('')
-    setAssignOpen(false)
-    setPage(1)
+    try {
+      await assignUsersToRole(selectedIds, role.name)
+      showToast(
+        selectedIds.length === 1
+          ? `1 account was assigned to ${role.name}.`
+          : `${selectedIds.length} accounts were assigned to ${role.name}.`,
+      )
+      setSelectedIds([])
+      setAssignQuery('')
+      setAssignOpen(false)
+      setPage(1)
+    } catch (error) {
+      showToast(error?.response?.data?.message || 'Unable to assign this role.', 'error')
+    }
   }
 
   const columns = [

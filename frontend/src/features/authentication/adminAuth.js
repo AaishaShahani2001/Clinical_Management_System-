@@ -1,34 +1,19 @@
-import { temporaryAdminAccount } from './adminCredentials.js'
-import { saveAdminSession } from './adminSession.js'
-import { clearPortalSession } from './portalSession.js'
+import { signInPortalWithApi } from './portalAuth.js'
+import { ROLES } from '../../utils/roles.js'
 
-/**
- * Validates the temporary admin account and stores a session.
- * Replace this function with the admin login API later.
- * Session storage stays in adminSession.js.
- */
-export function signInAdmin({ identifier, password, remember }) {
-  const entered = identifier.trim().toLowerCase()
-  const emailMatches = entered === temporaryAdminAccount.email.toLowerCase()
-  const usernameMatches = entered === temporaryAdminAccount.username.toLowerCase()
-  const passwordMatches = password === temporaryAdminAccount.password
+export async function signInAdmin({ identifier, password, remember }) {
+  const result = await signInPortalWithApi({ identifier, password, remember })
 
-  if ((!emailMatches && !usernameMatches) || !passwordMatches) {
+  if (!result.ok) {
+    return result
+  }
+
+  if (result.session?.role !== ROLES.CLINIC_ADMINISTRATOR) {
     return {
       ok: false,
-      message: 'Invalid email/username or password.',
+      message: 'This account cannot open the Admin portal.',
     }
   }
 
-  const session = {
-    email: temporaryAdminAccount.email,
-    username: temporaryAdminAccount.username,
-    name: temporaryAdminAccount.name,
-    role: temporaryAdminAccount.role,
-  }
-
-  clearPortalSession()
-  saveAdminSession(session, remember)
-
-  return { ok: true, session }
+  return result
 }

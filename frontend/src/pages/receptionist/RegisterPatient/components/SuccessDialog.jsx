@@ -35,7 +35,7 @@ export default function SuccessDialog({ form, editing = false, onClose, onList, 
         <p className="mt-2 text-center text-[13px] leading-5 text-muted">
           {editing
             ? 'The patient list now shows these details. The patient ID is unchanged.'
-            : 'This patient is now on the front desk patient list in this browser.'}
+            : 'This patient is now stored in the clinic directory.'}
         </p>
         <div className="mt-4 flex items-center gap-3 rounded-[10px] border border-divider p-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-light text-[13px] font-semibold text-primary">

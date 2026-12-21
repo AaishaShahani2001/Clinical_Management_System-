@@ -67,7 +67,7 @@ export function UserManagementLayout() {
 
 function UserManagementPage() {
   const navigate = useNavigate()
-  const { users, setUserStatus, deleteUser } = useUserManagement()
+  const { users, loading, error, setUserStatus, deleteUser } = useUserManagement()
   const { roles } = useRoleManagement()
   const roleOptions = roleOptionsFromDirectory(roles)
   const [query, setQuery] = useState('')
@@ -131,16 +131,16 @@ function UserManagementPage() {
     setPage(1)
   }
 
-  function toggleStatus(user) {
+  async function toggleStatus(user) {
     const nextStatus = user.status === USER_STATUSES.ACTIVE
       ? USER_STATUSES.INACTIVE
       : USER_STATUSES.ACTIVE
-    setUserStatus(user.id, nextStatus)
+    await setUserStatus(user.id, nextStatus)
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     if (!pendingDelete) return
-    deleteUser(pendingDelete.id)
+    await deleteUser(pendingDelete.id)
     setPendingDelete(null)
   }
 
@@ -203,6 +203,12 @@ function UserManagementPage() {
       render: (user) => <StatusBadge status={user.status} />,
     },
     {
+      key: 'createdAt',
+      label: 'REGISTERED',
+      sortable: true,
+      render: (user) => user.createdAt || '—',
+    },
+    {
       key: 'lastLogin',
       label: 'LAST LOGIN',
       sortable: true,
@@ -256,6 +262,12 @@ function UserManagementPage() {
 
   return (
     <div className="flex flex-col gap-4">
+      {error && (
+        <p className="rounded-[10px] border border-danger/20 bg-danger-light px-3 py-2 text-label text-danger">{error}</p>
+      )}
+      {loading && (
+        <p className="text-label text-muted">Loading users...</p>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-main-heading font-semibold text-body-text">User Management</h1>

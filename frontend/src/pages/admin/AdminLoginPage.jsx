@@ -6,7 +6,8 @@ import Checkbox from '../../components/common/Checkbox.jsx'
 import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
 import { signInAdmin } from '../../features/authentication/adminAuth.js'
-import { getAdminReturnPath, getAdminSession } from '../../features/authentication/adminSession.js'
+import { getAdminReturnPath } from '../../features/authentication/adminSession.js'
+import useAuth from '../../hooks/useAuth.js'
 
 const initialValues = {
   identifier: '',
@@ -28,12 +29,14 @@ function validate(values) {
 function AdminLoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, applySession } = useAuth()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [authMessage, setAuthMessage] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const destination = getAdminReturnPath(location.state)
 
-  if (getAdminSession()) {
+  if (user?.role === 'Clinic Administrator') {
     return <Navigate to={destination} replace />
   }
 
@@ -48,7 +51,7 @@ function AdminLoginPage() {
     })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nextErrors = validate(values)
     setErrors(nextErrors)
@@ -57,17 +60,20 @@ function AdminLoginPage() {
       return
     }
 
-    const result = signInAdmin({
+    setSubmitting(true)
+    const result = await signInAdmin({
       identifier: values.identifier,
       password: values.password,
       remember: values.rememberMe,
     })
+    setSubmitting(false)
 
     if (!result.ok) {
       setAuthMessage(result.message)
       return
     }
 
+    applySession(result.session, values.rememberMe)
     navigate(destination, { replace: true })
   }
 
@@ -154,7 +160,7 @@ function AdminLoginPage() {
                 onChange={(checked) => updateField('rememberMe', checked)}
                 label="Remember me"
               />
-              <Button type="submit" className="mt-1 w-full">
+              <Button type="submit" loading={submitting} loadingText="Signing in..." className="mt-1 w-full">
                 Admin Sign In
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Button>

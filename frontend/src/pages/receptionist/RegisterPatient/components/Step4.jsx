@@ -106,7 +106,7 @@ export default function Step4({ form, errors, onChange, onEdit, locked = false }
       <section className="rounded-[12px] border border-[#BFDBFE] bg-[#EFF6FF] p-4 sm:p-5">
         <h2 className="text-section-heading font-semibold text-body-text">4. Confirmation</h2>
         <p className="mt-1 text-[13px] leading-5 text-muted">
-          Submitting keeps this intake in the current front desk session. It does not create a permanent clinic record.
+          Submitting saves this intake to the clinic directory.
         </p>
         {locked ? (
           <p className="mt-3 text-[14px] font-medium text-body-text">Intake confirmation was accepted for this session preview.</p>

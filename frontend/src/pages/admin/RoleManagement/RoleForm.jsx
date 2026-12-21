@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Hash, Shield, ShieldCheck } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
@@ -142,13 +142,17 @@ export function PermissionMatrix({ permissions, onToggle, locked = false }) {
 function RoleFormFields() {
   const { roleId } = useParams()
   const navigate = useNavigate()
-  const { roles, getRole, addRole, updateRole } = useRoleManagement()
+  const { roles, loading, getRole, addRole, updateRole } = useRoleManagement()
   const { reassignRoleName } = useUserManagement()
   const existing = roleId ? getRole(roleId) : null
   const isEdit = Boolean(roleId)
   const locked = Boolean(existing?.protected)
   const [values, setValues] = useState(() => (existing ? valuesFromRole(existing) : emptyValues()))
   const [errors, setErrors] = useState({})
+
+  useEffect(() => {
+    if (existing) setValues(valuesFromRole(existing))
+  }, [existing])
   const roleCode = existing?.id ?? nextRoleCode(roles)
   const selectedCount = countPermissions(values.permissions)
   const permissionTotal = totalPermissionSlots()
@@ -189,7 +193,7 @@ function RoleFormFields() {
     }))
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const nameTaken = roles.some((role) => (
       role.id !== existing?.id && role.name.toLowerCase() === values.name.trim().toLowerCase()
@@ -198,18 +202,30 @@ function RoleFormFields() {
     setErrors(nextErrors)
     if (Object.keys(nextErrors).length > 0) return
 
-    if (isEdit && existing) {
-      const nextName = values.name.trim()
-      updateRole(existing.id, values)
-      if (!existing.system) reassignRoleName(existing.name, nextName)
-      showToast(`${existing.system ? existing.name : nextName} was updated.`)
-      navigate(`/admin/roles/${existing.id}`)
-      return
-    }
+    try {
+      if (isEdit && existing) {
+        const nextName = values.name.trim()
+        await updateRole(existing.id, values)
+        if (!existing.system) await reassignRoleName(existing.name, nextName)
+        showToast(`${existing.system ? existing.name : nextName} was updated.`)
+        navigate(`/admin/roles/${existing.id}`)
+        return
+      }
 
-    const created = addRole(values)
-    showToast(`${created.name} was added. Assign users from this role or from Add User.`)
-    navigate(`/admin/roles/${created.id}`)
+      const created = await addRole(values)
+      showToast(`${created.name} was added. Assign users from this role or from Add User.`)
+      navigate(`/admin/roles/${created.id}`)
+    } catch (error) {
+      showToast(error?.response?.data?.message || 'Unable to save this role.', 'error')
+    }
+  }
+
+  if (loading && isEdit && !existing) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading role...</p>
+      </section>
+    )
   }
 
   if (isEdit && !existing) {

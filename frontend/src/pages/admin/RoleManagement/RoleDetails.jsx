@@ -60,11 +60,19 @@ function grantedSections(permissions) {
 function RoleDetails() {
   const { roleId } = useParams()
   const navigate = useNavigate()
-  const { getRole, setRoleStatus, deleteRole } = useRoleManagement()
+  const { loading, getRole, setRoleStatus, deleteRole } = useRoleManagement()
   const { users } = useUserManagement()
   const role = getRole(roleId)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [confirmDeactivate, setConfirmDeactivate] = useState(false)
+
+  if (loading && !role) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading role...</p>
+      </section>
+    )
+  }
 
   if (!role) {
     return (
@@ -120,7 +128,7 @@ function RoleDetails() {
             onClick={() => {
               if (role.protected) return
               if (isActive) setConfirmDeactivate(true)
-              else setRoleStatus(role.id, ROLE_STATUSES.ACTIVE)
+              else void setRoleStatus(role.id, ROLE_STATUSES.ACTIVE)
             }}
           >
             {isActive ? 'Deactivate' : 'Activate'}
@@ -313,8 +321,8 @@ function RoleDetails() {
       <ConfirmationDialog
         isOpen={confirmDelete}
         onClose={() => setConfirmDelete(false)}
-        onConfirm={() => {
-          deleteRole(role.id)
+        onConfirm={async () => {
+          await deleteRole(role.id)
           setConfirmDelete(false)
           navigate('/admin/roles')
         }}
@@ -327,8 +335,8 @@ function RoleDetails() {
       <ConfirmationDialog
         isOpen={confirmDeactivate}
         onClose={() => setConfirmDeactivate(false)}
-        onConfirm={() => {
-          setRoleStatus(role.id, ROLE_STATUSES.INACTIVE)
+        onConfirm={async () => {
+          await setRoleStatus(role.id, ROLE_STATUSES.INACTIVE)
           setConfirmDeactivate(false)
         }}
         title="Deactivate role"

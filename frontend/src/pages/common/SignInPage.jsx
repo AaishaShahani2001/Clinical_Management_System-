@@ -18,6 +18,7 @@ import Checkbox from '../../components/common/Checkbox.jsx'
 import Feedback from '../../components/common/Feedback.jsx'
 import InputField from '../../components/common/InputField.jsx'
 import { signInPortalWithApi } from '../../features/authentication/portalAuth.js'
+import useAuth from '../../hooks/useAuth.js'
 
 const portals = [
   { value: 'patient', label: 'Patient', icon: UserRound },
@@ -59,6 +60,7 @@ function validateSignIn(values) {
 function SignInPage() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { applySession } = useAuth()
   const [values, setValues] = useState(initialValues)
   const [errors, setErrors] = useState({})
   const [authMessage, setAuthMessage] = useState('')
@@ -87,7 +89,6 @@ function SignInPage() {
 
     setSubmitting(true)
     const result = await signInPortalWithApi({
-      portal: values.portal,
       identifier: values.identifier,
       password: values.password,
       remember: values.rememberMe,
@@ -99,6 +100,8 @@ function SignInPage() {
       setAuthMessage(result.message)
       return
     }
+
+    applySession(result.session, values.rememberMe)
 
     const fromPath = location.state?.from?.pathname
     const target =

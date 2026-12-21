@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -14,16 +14,18 @@ import {
 import Button from '../../../components/common/Button.jsx'
 import DateRangePicker from '../../../components/common/DateRangePicker.jsx'
 import EmptyState from '../../../components/common/EmptyState.jsx'
+import Pagination from '../../../components/common/Pagination.jsx'
 import SearchBar from '../../../components/common/SearchBar.jsx'
 import Select from '../../../components/common/Select.jsx'
 import StatusBadge from '../../../components/common/StatusBadge.jsx'
-import { initialUsers, userInitials } from '../../../features/user-management/mockUsers.js'
+import { userInitials } from '../../../features/user-management/mockUsers.js'
+import { useUserManagement } from '../../../features/user-management/useUserManagement.js'
 import {
   AUDIT_STATUSES,
   formatAuditDate,
   formatAuditFullDate,
-  mockAuditLogs,
 } from '../../../features/audit-management/data/mockAuditLogs.js'
+import { fetchAuditHistory, optionList, rangeToDates } from '../../../services/auditService.js'
 
 const rangeOptions = [
   { value: '7', label: 'Past 7 days' },
@@ -46,34 +48,12 @@ const statusStyle = {
   [AUDIT_STATUSES.WARNING]: { label: 'Warning', variant: 'warning' },
 }
 
-function uniqueOptions(records, key) {
-  return [...new Set(records.map((record) => record[key]).filter(Boolean))]
-    .map((value) => ({ value, label: value }))
-}
-
 function recordStream(record) {
   if (record.status === AUDIT_STATUSES.FAILED) return 'failed'
   if (record.status === AUDIT_STATUSES.WARNING) return 'warnings'
   if (record.module === 'Patient Management') return 'records'
   if (record.module === 'Clinic Settings' || record.module === 'Audit Logs') return 'operations'
   return 'admin'
-}
-
-function withinRange(record, range, customStart, customEnd) {
-  if (range === 'all') return true
-  const date = new Date(`${record.date}T00:00:00`)
-  if (Number.isNaN(date.getTime())) return false
-  if (range === 'custom') {
-    if (!customStart && !customEnd) return true
-    if (customStart && date < new Date(`${customStart}T00:00:00`)) return false
-    if (customEnd && date > new Date(`${customEnd}T00:00:00`)) return false
-    return true
-  }
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const start = new Date(today)
-  start.setDate(start.getDate() - (range === '30' ? 29 : 6))
-  return date >= start && date <= today
 }
 
 function rangeCaption(range, customStart, customEnd) {
@@ -132,6 +112,7 @@ function eventIcon(record) {
 
 function AuditHistory() {
   const navigate = useNavigate()
+  const { users } = useUserManagement()
   const [query, setQuery] = useState('')
   const [actor, setActor] = useState('')
   const [role, setRole] = useState('')
@@ -140,27 +121,52 @@ function AuditHistory() {
   const [range, setRange] = useState('7')
   const [customStart, setCustomStart] = useState('')
   const [customEnd, setCustomEnd] = useState('')
-  const [selectedId, setSelectedId] = useState(mockAuditLogs[0]?.id ?? null)
+  const [selectedId, setSelectedId] = useState(null)
   const [panelOpen, setPanelOpen] = useState(true)
+  const [page, setPage] = useState(1)
+  const [records, setRecords] = useState([])
+  const [filterOptions, setFilterOptions] = useState({ actors: [], roles: [], modules: [] })
+  const [pagination, setPagination] = useState({ page: 1, limit: 50, total: 0, totalPages: 1 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
-  const actorOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'actor'), [])
-  const roleOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'role'), [])
-  const moduleOptions = useMemo(() => uniqueOptions(mockAuditLogs, 'module'), [])
-
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return mockAuditLogs.filter((record) => {
-      const matchesQuery = !term || [
-        record.id, record.actor, record.action, record.module, record.resource, record.description, record.ip,
-      ].some((value) => String(value).toLowerCase().includes(term))
-      return matchesQuery
-        && (!actor || record.actor === actor)
-        && (!role || record.role === role)
-        && (!moduleName || record.module === moduleName)
-        && (!stream || recordStream(record) === stream)
-        && withinRange(record, range, customStart, customEnd)
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetchAuditHistory({
+      search: query.trim() || undefined,
+      actor: actor || undefined,
+      role: role || undefined,
+      module: moduleName || undefined,
+      page,
+      limit: 50,
+      ...rangeToDates(range, customStart, customEnd),
+    }).then((result) => {
+      if (cancelled) return
+      setRecords(result.records)
+      setFilterOptions(result.filters)
+      setPagination(result.pagination)
+      setError(result.ok ? '' : result.message)
+      setLoading(false)
     })
-  }, [query, actor, role, moduleName, stream, range, customStart, customEnd])
+    return () => {
+      cancelled = true
+    }
+  }, [query, actor, role, moduleName, range, customStart, customEnd, page, reloadKey])
+
+  useEffect(() => {
+    setPage(1)
+  }, [query, actor, role, moduleName, range, customStart, customEnd])
+
+  const actorOptions = useMemo(() => optionList(filterOptions.actors), [filterOptions.actors])
+  const roleOptions = useMemo(() => optionList(filterOptions.roles), [filterOptions.roles])
+  const moduleOptions = useMemo(() => optionList(filterOptions.modules), [filterOptions.modules])
+
+  const filtered = useMemo(
+    () => records.filter((record) => !stream || recordStream(record) === stream),
+    [records, stream],
+  )
 
   const successCount = filtered.filter((record) => record.status === AUDIT_STATUSES.SUCCESS).length
   const failedCount = filtered.filter((record) => record.status === AUDIT_STATUSES.FAILED).length
@@ -170,10 +176,10 @@ function AuditHistory() {
   const selected = panelOpen ? filtered.find((record) => record.id === selectedId) || filtered[0] || null : null
   const filtersActive = Boolean(query || actor || role || moduleName || stream || range !== '7' || customStart || customEnd)
 
-  const focusActor = actor || 'Dr. Sarah Jenkins'
-  const focusRecords = mockAuditLogs.filter((record) => record.actor === focusActor)
-  const focusRole = role || focusRecords[0]?.role || 'Clinic Administrator'
-  const directoryUser = initialUsers.find((user) => user.name === focusActor)
+  const focusActor = actor || filtered[0]?.actor || 'All users'
+  const focusRecords = filtered.filter((record) => record.actor === focusActor)
+  const focusRole = role || focusRecords[0]?.role || '—'
+  const directoryUser = users.find((user) => user.name === focusActor)
   const focusIp = focusRecords[0]?.ip || '—'
 
   function resetFilters() {
@@ -185,6 +191,7 @@ function AuditHistory() {
     setRange('7')
     setCustomStart('')
     setCustomEnd('')
+    setPage(1)
   }
 
   function openProfile() {
@@ -204,7 +211,7 @@ function AuditHistory() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <h1 className="text-main-heading font-semibold text-body-text">Activity History</h1>
             <span className="rounded-full bg-[#DCFCE7] px-2 py-0.5 text-[11px] font-semibold tracking-[0.04em] text-success uppercase">
-              Sample audit trail
+              Live audit trail
             </span>
           </div>
           <p className="mt-1 max-w-3xl text-body leading-6 text-muted">
@@ -212,8 +219,19 @@ function AuditHistory() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" icon={<RefreshCw />} onClick={resetFilters}>Refresh Activities</Button>
-          <Button icon={<Download />} onClick={() => exportAudit(filtered)}>Export Trail</Button>
+          <Button variant="secondary" icon={<RefreshCw />} onClick={() => setReloadKey((current) => current + 1)}>Refresh Activities</Button>
+          <Button icon={<Download />} onClick={async () => {
+            const result = await fetchAuditHistory({
+              search: query.trim() || undefined,
+              actor: actor || undefined,
+              role: role || undefined,
+              module: moduleName || undefined,
+              page: 1,
+              limit: 100,
+              ...rangeToDates(range, customStart, customEnd),
+            })
+            exportAudit(result.records.filter((record) => !stream || recordStream(record) === stream))
+          }}>Export Trail</Button>
         </div>
       </div>
 
@@ -323,12 +341,16 @@ function AuditHistory() {
             </div>
           </div>
 
-          {groups.length === 0 ? (
+          {loading ? (
+            <p className="mt-4 text-body text-muted">Loading audit history...</p>
+          ) : error ? (
+            <p className="mt-4 rounded-[10px] border border-danger/20 bg-danger-light px-3 py-2 text-label text-danger">{error}</p>
+          ) : groups.length === 0 ? (
             <EmptyState
               className="mt-4"
               variant={filtersActive ? 'no-results' : 'no-data'}
               title={filtersActive ? 'No matching audit records' : 'No audit records'}
-              description={filtersActive ? 'Try another user, role, module, stream, or date range.' : 'Sample audit events will appear in this stream.'}
+              description={filtersActive ? 'Try another user, role, module, stream, or date range.' : 'Business and data-change events will appear in this stream.'}
               action={filtersActive ? <Button variant="secondary" onClick={resetFilters}>Reset</Button> : null}
             />
           ) : (
@@ -392,6 +414,17 @@ function AuditHistory() {
               ))}
             </div>
           )}
+          {pagination.totalPages > 1 && (
+            <div className="mt-4 border-t border-divider pt-4">
+              <Pagination
+                currentPage={pagination.page}
+                totalPages={pagination.totalPages}
+                totalItems={pagination.total}
+                itemsPerPage={pagination.limit}
+                onPageChange={setPage}
+              />
+            </div>
+          )}
         </section>
 
         <aside className="rounded-[12px] border border-divider bg-white p-4 sm:p-5 xl:sticky xl:top-4">
@@ -434,7 +467,7 @@ function AuditHistory() {
                 Close panel
               </Button>
               <p className="mt-3 text-[11px] leading-4 text-muted">
-                Directory reference {selected.id}. This sample trail is not a signed production ledger.
+                Directory reference {selected.id}.
               </p>
             </div>
           ) : (
