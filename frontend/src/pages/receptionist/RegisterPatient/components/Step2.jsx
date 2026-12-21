@@ -57,7 +57,7 @@ export default function Step2({ form, errors, onChange }) {
               icon={<Mail aria-hidden="true" />}
               value={form.email}
               error={errors.email}
-              helperText="For visit notes and portal messages when a server is connected."
+              helperText="Used for visit notes and later portal messages."
               onChange={(value) => onChange('email', value)}
             />
             <Select
@@ -180,14 +180,14 @@ export default function Step2({ form, errors, onChange }) {
               placeholder="e.g., proxy.contact@example.com"
               value={form.proxyEmail}
               error={errors.proxyEmail}
-              helperText="Optional. Used only as a contact note in this preview."
+              helperText="Optional. Used as an emergency contact note."
               onChange={(value) => onChange('proxyEmail', value)}
             />
           </div>
           <div className="mt-4 rounded-[10px] border border-[#BFDBFE] bg-[#EFF6FF] p-3">
             <Checkbox
               label="Emergency contact authorization"
-              description="I confirm this person may be contacted about care if the patient cannot respond. This confirmation stays with the front desk preview."
+              description="I confirm this person may be contacted about care if the patient cannot respond."
               required
               checked={form.proxyAuthorized}
               error={errors.proxyAuthorized}

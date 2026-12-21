@@ -1,0 +1,951 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// =====================================================================
+// Clinical Management System - Prisma schema (MySQL)
+// Design notes:
+//  - Every table has an Int autoincrement PK. Human-readable IDs
+//    (PAT-2026-0001, APT-0001, INV-2026-0001 ...) are stored in a
+//    unique "code"/"number" column and generated in the service layer.
+//  - The frontend's duplicate stores are unified: ONE User, ONE Patient,
+//    ONE Doctor, ONE Appointment model.
+//  - Derived values (age, invoice status, paid total, balance, KPIs)
+//    are NOT stored; compute them in services/queries.
+//  - Times of day are "HH:mm" strings (simple to use from Express).
+// =====================================================================
+
+// ============================ ENUMS ==================================
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  SUSPENDED
+}
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum PermissionAction {
+  VIEW
+  CREATE
+  EDIT
+  DELETE
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  INTERSEX
+  NON_BINARY
+  PREFER_NOT_TO_SAY
+}
+
+enum MaritalStatus {
+  SINGLE
+  MARRIED
+  DIVORCED
+  WIDOWED
+  SEPARATED
+  DOMESTIC_PARTNERSHIP
+}
+
+enum BloodGroup {
+  A_POS
+  A_NEG
+  B_POS
+  B_NEG
+  AB_POS
+  AB_NEG
+  O_POS
+  O_NEG
+  UNKNOWN
+}
+
+enum ContactPreference {
+  SMS
+  PHONE_CALL
+  EMAIL
+}
+
+enum Coverage {
+  INSURED
+  SELF_PAY
+}
+
+enum ConsentStatus {
+  CONFIRMED
+  PENDING
+}
+
+enum AllergySeverity {
+  MILD
+  MODERATE
+  SEVERE
+  LIFE_THREATENING
+}
+
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum DoctorTitle {
+  DR
+  PROF
+}
+
+enum DoctorStatus {
+  ACTIVE
+  ON_LEAVE
+  INACTIVE
+}
+
+enum DayOfWeek {
+  MON
+  TUE
+  WED
+  THU
+  FRI
+  SAT
+  SUN
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  CHECKED_IN
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentType {
+  CONSULTATION
+  FOLLOW_UP
+  CHECK_UP
+  REPORT_REVIEW
+}
+
+enum AppointmentChannel {
+  WALK_IN
+  PHONE
+  ONLINE
+}
+
+enum ConsultationStatus {
+  SCHEDULED
+  IN_PROGRESS
+  NOTES_PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum ConsultationType {
+  FOLLOW_UP
+  NEW_VISIT
+  REVIEW
+  EMERGENCY
+}
+
+enum Severity {
+  MILD
+  MODERATE
+  SEVERE
+}
+
+enum PrescriptionStatus {
+  DRAFT
+  ACTIVE
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum MedicineForm {
+  TABLET
+  CAPSULE
+  SYRUP
+  INHALER
+  CREAM
+  INJECTION
+}
+
+enum MedicineRoute {
+  ORAL
+  TOPICAL
+  INHALATION
+  SUBCUTANEOUS
+  INTRAVENOUS
+}
+
+enum DiscountType {
+  NONE
+  SENIOR
+  STAFF
+  CUSTOM
+}
+
+enum InvoiceItemKind {
+  CONSULT
+  CHARGE
+  SERVICE
+  CUSTOM
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  ONLINE_TRANSFER
+  INSURANCE
+}
+
+enum AuditStatus {
+  SUCCESSFUL
+  FAILED
+  WARNING
+}
+
+// ====================== AUTH, USERS, ROLES ===========================
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  key         String       @default("custom") @db.VarChar(20) // admin, doctor, receptionist, patient, billing, custom
+  name        String       @unique @db.VarChar(80)
+  description String       @db.VarChar(240)
+  isSystem    Boolean      @default(false) // system roles cannot be deleted
+  isProtected Boolean      @default(false) // Clinic Administrator is locked
+  status      RecordStatus @default(ACTIVE)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  permissions RolePermission[]
+  users       User[]
+
+  @@map("roles")
+}
+
+model RolePermission {
+  id        Int              @id @default(autoincrement())
+  roleId    Int
+  moduleKey String           @db.VarChar(50) // e.g. admin.patients, doctor.records
+  action    PermissionAction
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, moduleKey, action])
+  @@map("role_permissions")
+}
+
+model Department {
+  id     Int          @id @default(autoincrement())
+  name   String       @unique @db.VarChar(80)
+  status RecordStatus @default(ACTIVE)
+
+  users User[]
+
+  @@map("departments")
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  employeeId   String?    @unique @db.VarChar(40) // licenseId on admin form (EMP-2026-001)
+  name         String     @db.VarChar(120)
+  email        String     @unique @db.VarChar(120)
+  passwordHash String     @db.VarChar(255)
+  phone        String?    @db.VarChar(20)
+  photo        String?    @db.Text // file path / URL (not base64)
+  roleId       Int
+  status       UserStatus @default(ACTIVE)
+  departmentId Int?
+  designation  String?    @db.VarChar(120)
+  lastLoginAt     DateTime?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  role       Role        @relation(fields: [roleId], references: [id])
+  department Department? @relation(fields: [departmentId], references: [id])
+
+  // Optional profile links (a User may be a doctor and/or a patient portal login)
+  doctorProfile  Doctor?
+  patientProfile Patient? @relation("PatientPortalUser")
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  notifications       Notification[]
+  auditLogs           AuditLog[]
+  auditHistory        AuditHistory[]
+  cashFloats          CashFloat[]
+
+  registeredPatients Patient[]     @relation("PatientRegisteredBy")
+  createdAppointments Appointment[] @relation("AppointmentCreatedBy")
+  createdInvoices    Invoice[]     @relation("InvoiceCreatedBy")
+  receivedPayments   Payment[]     @relation("PaymentReceivedBy")
+
+  @@index([roleId])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique @db.VarChar(255)
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique @db.VarChar(255)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerification {
+  id           Int       @id @default(autoincrement())
+  email        String    @db.VarChar(120)
+  tokenHash    String    @unique @db.VarChar(64)
+  purpose      String    @db.VarChar(40)
+  fullName     String    @db.VarChar(120)
+  phone        String?   @db.VarChar(20)
+  passwordHash String    @db.VarChar(255)
+  expiresAt    DateTime
+  usedAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([email])
+  @@map("email_verifications")
+}
+
+// ============================= PATIENTS ==============================
+
+model Patient {
+  id          Int    @id @default(autoincrement())
+  patientCode String @unique @db.VarChar(30) // PAT-2026-0001
+  userId      Int?   @unique // set only if the patient has a portal login
+
+  firstName     String         @db.VarChar(60)
+  lastName      String         @db.VarChar(60)
+  email         String?        @db.VarChar(120)
+  phone         String         @db.VarChar(20)
+  alternatePhone String?       @db.VarChar(20)
+  gender        Gender
+  dateOfBirth   DateTime       @db.Date
+  bloodGroup    BloodGroup?
+  maritalStatus MaritalStatus?
+  nationalId    String?        @unique @db.VarChar(30)
+  nationality   String?        @db.VarChar(60)
+  language      String?        @db.VarChar(40)
+  pronouns      String?        @db.VarChar(30)
+  photo         String?        @db.Text
+
+  // Address
+  address    String? @db.VarChar(255)
+  city       String? @db.VarChar(80)
+  postalCode String? @db.VarChar(12)
+  country    String? @db.VarChar(60)
+
+  // Preferences / admin
+  contactPreference ContactPreference @default(SMS)
+  coverage          Coverage          @default(SELF_PAY)
+  consent           ConsentStatus     @default(PENDING)
+  accommodations    Json? // { interpreter, wheelchair, vision, hearing }
+  heightCm          Decimal?          @db.Decimal(5, 1)
+  weightKg          Decimal?          @db.Decimal(5, 1)
+  noKnownDrugAllergies Boolean        @default(false)
+  surgeries         String?           @db.Text
+  status            RecordStatus      @default(ACTIVE)
+  registeredById    Int?
+  registeredAt      DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  user         User?            @relation("PatientPortalUser", fields: [userId], references: [id])
+  registeredBy User?            @relation("PatientRegisteredBy", fields: [registeredById], references: [id])
+  emergencyContact EmergencyContact?
+
+  allergies       PatientAllergy[]
+  conditions      PatientCondition[]
+  alerts          PatientAlert[]
+  medications     PatientMedication[]
+  vitals          VitalSign[]
+  labResults      LabResult[]
+  historyEntries  MedicalHistoryEntry[]
+
+  appointments  Appointment[]
+  consultations Consultation[]
+  prescriptions Prescription[]
+  invoices      Invoice[]
+
+  @@index([lastName, firstName])
+  @@index([phone])
+  @@index([email])
+  @@map("patients")
+}
+
+model EmergencyContact {
+  id               Int     @id @default(autoincrement())
+  patientId        Int     @unique
+  name             String  @db.VarChar(120)
+  relationship     String  @db.VarChar(40)
+  phone            String  @db.VarChar(20)
+  secondaryPhone   String? @db.VarChar(20)
+  email            String? @db.VarChar(120)
+  isAuthorizedProxy Boolean @default(false)
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@map("emergency_contacts")
+}
+
+// ---- Medical record (one logical record per patient; rows hang off Patient) ----
+
+model PatientAllergy {
+  id             Int             @id @default(autoincrement())
+  patientId      Int
+  substance      String          @db.VarChar(120)
+  classification String?         @db.VarChar(60)
+  reaction       String?         @db.VarChar(200)
+  severity       AllergySeverity @default(MILD)
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("patient_allergies")
+}
+
+model PatientCondition {
+  id        Int       @id @default(autoincrement())
+  patientId Int
+  name      String    @db.VarChar(150)
+  icdCode   String?   @db.VarChar(10)
+  since     DateTime? @db.Date
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("patient_conditions")
+}
+
+model PatientAlert {
+  id           Int           @id @default(autoincrement())
+  patientId    Int
+  title        String        @db.VarChar(120)
+  severity     AlertSeverity @default(LOW)
+  instructions String?       @db.Text
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("patient_alerts")
+}
+
+// Medications the patient currently takes (not prescriptions issued here)
+model PatientMedication {
+  id         Int       @id @default(autoincrement())
+  patientId  Int
+  medicine   String    @db.VarChar(120)
+  dosage     String?   @db.VarChar(60)
+  frequency  String?   @db.VarChar(60)
+  directions String?   @db.VarChar(200)
+  since      DateTime? @db.Date
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("patient_medications")
+}
+
+// Structured vitals -> BP trend charts come straight from this table
+model VitalSign {
+  id             Int       @id @default(autoincrement())
+  patientId      Int
+  consultationId Int?
+  recordedAt     DateTime  @default(now())
+  systolic       Int?
+  diastolic      Int?
+  heartRate      Int?
+  temperatureC   Decimal?  @db.Decimal(4, 1)
+  spo2           Int?
+  weightKg       Decimal?  @db.Decimal(5, 1)
+  heightCm       Decimal?  @db.Decimal(5, 1)
+  // BMI is derived (weight / height^2)
+
+  patient      Patient       @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  consultation Consultation? @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+
+  @@index([patientId, recordedAt])
+  @@map("vital_signs")
+}
+
+model LabResult {
+  id        Int      @id @default(autoincrement())
+  patientId Int
+  test      String   @db.VarChar(120)
+  result    String   @db.VarChar(200)
+  date      DateTime @db.Date
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("lab_results")
+}
+
+model MedicalHistoryEntry {
+  id        Int    @id @default(autoincrement())
+  patientId Int
+  period    String @db.VarChar(20) // "2019" or "Family"
+  entry     String @db.Text
+
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+  @@map("medical_history_entries")
+}
+
+// ======================= DOCTORS & SCHEDULING ========================
+
+model Specialization {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique @db.VarChar(80)
+  code        String       @unique @db.VarChar(6)
+  description String?      @db.Text
+  status      RecordStatus @default(ACTIVE)
+
+  doctors         Doctor[]
+  billingServices BillingService[]
+
+  @@map("specializations")
+}
+
+model Doctor {
+  id               Int          @id @default(autoincrement())
+  doctorCode       String       @unique @db.VarChar(20) // DOC-0001
+  userId           Int          @unique // doctor login account
+  specializationId Int
+  title            DoctorTitle  @default(DR)
+  gender           Gender
+  nic              String       @unique @db.VarChar(12)
+  slmcNo           String       @unique @db.VarChar(6)
+  qualification    String       @db.VarChar(100)
+  experienceYears  Int          @default(0)
+  consultationFee  Decimal      @db.Decimal(10, 2)
+  room             String?      @db.VarChar(30)
+  address          String?      @db.VarChar(120)
+  bio              String?      @db.VarChar(300)
+  slotMinutes      Int          @default(15) // 10,15,20,30,45,60
+  status           DoctorStatus @default(ACTIVE)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  user           User           @relation(fields: [userId], references: [id])
+  specialization Specialization @relation(fields: [specializationId], references: [id])
+
+  scheduleDays  DoctorScheduleDay[]
+  leaves        DoctorLeave[]
+  appointments  Appointment[]
+  consultations Consultation[]
+  prescriptions Prescription[]
+  invoices      Invoice[]
+
+  @@index([specializationId])
+  @@map("doctors")
+}
+
+// One row per doctor per weekday
+model DoctorScheduleDay {
+  id         Int       @id @default(autoincrement())
+  doctorId   Int
+  dayOfWeek  DayOfWeek
+  isWorking  Boolean   @default(false)
+  startTime  String?   @db.VarChar(5) // "09:00"
+  endTime    String?   @db.VarChar(5)
+  breakStart String?   @db.VarChar(5)
+  breakEnd   String?   @db.VarChar(5)
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, dayOfWeek])
+  @@map("doctor_schedule_days")
+}
+
+model DoctorLeave {
+  id       Int      @id @default(autoincrement())
+  doctorId Int
+  fromDate DateTime @db.Date
+  toDate   DateTime @db.Date
+  reason   String   @db.VarChar(200)
+
+  doctor Doctor @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@index([doctorId, fromDate, toDate])
+  @@map("doctor_leaves")
+}
+
+// ========================== APPOINTMENTS =============================
+
+// Unifies the "clinic" (APT-) and "clinical portal" (AP-) appointment stores.
+model Appointment {
+  id              Int                @id @default(autoincrement())
+  appointmentCode String             @unique @db.VarChar(20) // APT-0001
+  patientId       Int
+  doctorId        Int
+  date            DateTime           @db.Date
+  startTime       String             @db.VarChar(5) // "10:30"
+  durationMinutes Int
+  type            AppointmentType    @default(CONSULTATION)
+  channel         AppointmentChannel @default(WALK_IN)
+  reason          String             @db.VarChar(200)
+  notes           String?            @db.Text
+  status          AppointmentStatus  @default(SCHEDULED)
+  smsConfirmation Boolean            @default(true)
+
+  cancelReason String?   @db.VarChar(80)
+  cancelNotes  String?   @db.VarChar(200)
+  cancelledAt  DateTime?
+  isLateCancel Boolean   @default(false) // cancelled < 2h before start
+
+  createdById Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  patient   Patient @relation(fields: [patientId], references: [id])
+  doctor    Doctor  @relation(fields: [doctorId], references: [id])
+  createdBy User?   @relation("AppointmentCreatedBy", fields: [createdById], references: [id])
+
+  statusHistory AppointmentStatusHistory[]
+  reschedules   AppointmentReschedule[]
+  consultation  Consultation?
+  invoice       Invoice?
+
+  @@index([doctorId, date])
+  @@index([patientId, date])
+  @@index([status])
+  @@map("appointments")
+}
+
+model AppointmentStatusHistory {
+  id            Int               @id @default(autoincrement())
+  appointmentId Int
+  status        AppointmentStatus
+  changedAt     DateTime          @default(now())
+  changedById   Int?
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@map("appointment_status_history")
+}
+
+model AppointmentReschedule {
+  id            Int      @id @default(autoincrement())
+  appointmentId Int
+  fromDate      DateTime @db.Date
+  fromTime      String   @db.VarChar(5)
+  toDate        DateTime @db.Date
+  toTime        String   @db.VarChar(5)
+  reason        String   @db.VarChar(80)
+  notes         String?  @db.VarChar(200)
+  isLate        Boolean  @default(false)
+  patientNotified Boolean @default(false)
+  createdAt     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
+  @@map("appointment_reschedules")
+}
+
+// ========================== CONSULTATIONS ============================
+
+model Consultation {
+  id                  Int                @id @default(autoincrement())
+  consultationCode    String             @unique @db.VarChar(20) // CN-0001
+  appointmentId       Int?               @unique
+  patientId           Int
+  doctorId            Int
+  date                DateTime           @db.Date
+  startedAt           String?            @db.VarChar(5)
+  type                ConsultationType   @default(NEW_VISIT)
+  chiefComplaint      String             @db.Text
+  symptoms            String             @db.Text
+  examinationFindings String?            @db.Text
+  doctorNotes         String?            @db.Text
+  diagnosis           String?            @db.Text // required before COMPLETED
+  icdCode             String?            @db.VarChar(10)
+  severity            Severity?
+  treatmentPlan       String?            @db.Text // required before COMPLETED
+  followUpDate        DateTime?          @db.Date
+  status              ConsultationStatus @default(SCHEDULED)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  doctor      Doctor       @relation(fields: [doctorId], references: [id])
+
+  statusHistory ConsultationStatusHistory[]
+  prescriptions Prescription[]
+  vitals        VitalSign[]
+
+  @@index([patientId, date])
+  @@index([doctorId, date])
+  @@map("consultations")
+}
+
+model ConsultationStatusHistory {
+  id             Int                @id @default(autoincrement())
+  consultationId Int
+  status         ConsultationStatus
+  changedAt      DateTime           @default(now())
+  actorId        Int?
+  actorName      String?            @db.VarChar(120)
+
+  consultation Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+
+  @@index([consultationId])
+  @@map("consultation_status_history")
+}
+
+// ========================== PRESCRIPTIONS ============================
+
+model Prescription {
+  id               Int                @id @default(autoincrement())
+  prescriptionCode String             @unique @db.VarChar(20) // RX-0001
+  consultationId   Int?
+  patientId        Int
+  doctorId         Int
+  date             DateTime           @db.Date
+  diagnosis        String?            @db.Text
+  status           PrescriptionStatus @default(DRAFT) // patients only see non-DRAFT
+  notes            String?            @db.Text
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  consultation Consultation? @relation(fields: [consultationId], references: [id], onDelete: SetNull)
+  patient      Patient       @relation(fields: [patientId], references: [id])
+  doctor       Doctor        @relation(fields: [doctorId], references: [id])
+
+  items PrescriptionItem[]
+
+  @@index([patientId])
+  @@index([doctorId])
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id             Int            @id @default(autoincrement())
+  prescriptionId Int
+  name           String         @db.VarChar(120)
+  dosage         String         @db.VarChar(60)
+  frequency      String         @db.VarChar(60)
+  duration       String         @db.VarChar(40)
+  instructions   String         @db.VarChar(200)
+  form           MedicineForm?
+  route          MedicineRoute?
+  quantity       String         @default("1") @db.VarChar(20)
+
+  prescription Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+  @@map("prescription_items")
+}
+
+model MedicineCatalog {
+  id               Int            @id @default(autoincrement())
+  name             String         @unique @db.VarChar(120)
+  defaultDosage    String?        @db.VarChar(60)
+  defaultFrequency String?        @db.VarChar(60)
+  form             MedicineForm?
+  route            MedicineRoute?
+  status           RecordStatus   @default(ACTIVE)
+
+  @@map("medicine_catalog")
+}
+
+// ============================= BILLING ===============================
+
+model BillingService {
+  id               Int          @id @default(autoincrement())
+  name             String       @db.VarChar(80)
+  price            Decimal      @db.Decimal(10, 2)
+  specializationId Int?
+  status           RecordStatus @default(ACTIVE)
+
+  specialization Specialization? @relation(fields: [specializationId], references: [id])
+
+  @@map("billing_services")
+}
+
+model Invoice {
+  id            Int          @id @default(autoincrement())
+  invoiceNumber String       @unique @db.VarChar(20) // INV-2026-0001
+  appointmentId Int?         @unique // one invoice per appointment
+  patientId     Int?         // null for walk-in billing
+  walkInName    String?      @db.VarChar(60)
+  walkInPhone   String?      @db.VarChar(10)
+  doctorId      Int
+  visitDate     DateTime     @db.Date
+  issuedAt      DateTime     @default(now())
+  dueDate       DateTime     @db.Date // issue date + 7 days
+
+  subtotal      Decimal      @db.Decimal(10, 2)
+  discountType  DiscountType @default(NONE)
+  discountAmount Decimal     @default(0) @db.Decimal(10, 2)
+  discountNote  String?      @db.VarChar(80)
+  total         Decimal      @db.Decimal(10, 2)
+  notes         String?      @db.VarChar(200)
+  // Status (Paid / Partially Paid / Unpaid / Overdue) is DERIVED from payments + dueDate
+
+  createdById Int?
+  createdAt   DateTime @default(now())
+
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+  patient     Patient?     @relation(fields: [patientId], references: [id])
+  doctor      Doctor       @relation(fields: [doctorId], references: [id])
+  createdBy   User?        @relation("InvoiceCreatedBy", fields: [createdById], references: [id])
+
+  items    InvoiceItem[]
+  payments Payment[]
+
+  @@index([patientId])
+  @@index([dueDate])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id          Int             @id @default(autoincrement())
+  invoiceId   Int
+  description String          @db.VarChar(80)
+  quantity    Int             @default(1)
+  unitPrice   Decimal         @db.Decimal(10, 2)
+  kind        InvoiceItemKind @default(CUSTOM)
+  // line amount = quantity * unitPrice (derived)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([invoiceId])
+  @@map("invoice_items")
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  paymentNumber String        @unique @db.VarChar(20) // PAY-00001
+  invoiceId     Int
+  paidAt        DateTime      @default(now())
+  amount        Decimal       @db.Decimal(10, 2)
+  method        PaymentMethod @default(CASH)
+  reference     String?       @db.VarChar(40) // required for CARD / ONLINE_TRANSFER / INSURANCE
+  receivedById  Int?
+  createdAt     DateTime      @default(now())
+
+  invoice    Invoice @relation(fields: [invoiceId], references: [id])
+  receivedBy User?   @relation("PaymentReceivedBy", fields: [receivedById], references: [id])
+
+  @@index([invoiceId])
+  @@index([paidAt])
+  @@map("payments")
+}
+
+model CashFloat {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  date          DateTime @db.Date
+  openingAmount Decimal  @default(5000) @db.Decimal(10, 2)
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([userId, date])
+  @@map("cash_floats")
+}
+
+// ========================= AUDIT & NOTIFY ============================
+
+model AuditLog {
+  id          Int         @id @default(autoincrement())
+  actorId     Int?        // null for failed logins / unknown actors
+  actorName   String      @db.VarChar(120)
+  roleName    String      @db.VarChar(80) // snapshot; may be "Unauthenticated"
+  action      String      @db.VarChar(60)
+  module      String      @db.VarChar(60)
+  resource    String?     @db.VarChar(120)
+  description String?     @db.Text
+  ip          String      @db.VarChar(45)
+  userAgent   String?     @db.VarChar(255)
+  status      AuditStatus @default(SUCCESSFUL)
+  createdAt   DateTime    @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([module, createdAt])
+  @@index([status, createdAt])
+  @@map("audit_logs")
+}
+
+model AuditHistory {
+  id          Int      @id @default(autoincrement())
+  userId      Int?
+  actorName   String   @db.VarChar(120)
+  roleName    String   @db.VarChar(80)
+  action      String   @db.VarChar(60)
+  module      String   @db.VarChar(60)
+  entityType  String   @db.VarChar(60)
+  entityId    String?  @db.VarChar(40)
+  description String?  @db.Text
+  oldValues   Json?
+  newValues   Json?
+  ip          String?  @db.VarChar(45)
+  createdAt   DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([module, createdAt])
+  @@index([action, createdAt])
+  @@map("audit_history")
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  title     String   @db.VarChar(120)
+  detail    String?  @db.VarChar(255)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("notifications")
+}
+

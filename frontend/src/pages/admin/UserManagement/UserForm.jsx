@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ImagePlus, ShieldCheck } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
@@ -117,8 +117,8 @@ function UserFormFields() {
   const { userId } = useParams()
   const navigate = useNavigate()
   const fileRef = useRef(null)
-  const { users, getUser, addUser, updateUser } = useUserManagement()
-  const { roles } = useRoleManagement()
+  const { users, loading: usersLoading, getUser, addUser, updateUser } = useUserManagement()
+  const { roles, loading: rolesLoading } = useRoleManagement()
   const existing = userId ? getUser(userId) : null
   const roleOptions = roleOptionsFromDirectory(roles, existing?.role)
   const isEdit = Boolean(userId)
@@ -126,6 +126,10 @@ function UserFormFields() {
     existing ? valuesFromUser(existing) : emptyValues(users)
   ))
   const [errors, setErrors] = useState({})
+
+  useEffect(() => {
+    if (existing) setValues(valuesFromUser(existing))
+  }, [existing])
 
   function updateField(field, value) {
     let nextValue = value
@@ -162,7 +166,7 @@ function UserFormFields() {
     reader.readAsDataURL(file)
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
     const emailTaken = users.some((user) => (
       user.id !== existing?.id && user.email.toLowerCase() === values.email.trim().toLowerCase()
@@ -183,16 +187,28 @@ function UserFormFields() {
       photo: values.photo,
     }
 
-    if (isEdit && existing) {
-      updateUser(existing.id, payload)
-      showToast(`${payload.name} was updated.`)
-      navigate('/admin/users')
-      return
-    }
+    try {
+      if (isEdit && existing) {
+        await updateUser(existing.id, payload)
+        showToast(`${payload.name} was updated.`)
+        navigate('/admin/users')
+        return
+      }
 
-    const created = addUser(payload)
-    showToast(`${created.name} was added to the directory.`)
-    navigate('/admin/users')
+      const created = await addUser(payload)
+      showToast(`${created.name} was added to the directory.`)
+      navigate('/admin/users')
+    } catch (error) {
+      showToast(error?.response?.data?.message || 'Unable to save this user.', 'error')
+    }
+  }
+
+  if ((usersLoading || rolesLoading) && isEdit && !existing) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading user...</p>
+      </section>
+    )
   }
 
   if (isEdit && !existing) {

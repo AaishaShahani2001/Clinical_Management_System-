@@ -1,0 +1,38 @@
+{
+  "name": "clinical-management-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API backend for the Clinical Management System",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:seed": "prisma db seed",
+    "test": "node --test tests/unit tests/integration"
+  },
+  "keywords": [
+    "clinical-management-system",
+    "express",
+    "prisma",
+    "mysql"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mariadb": "^3.5.6",
+    "nodemailer": "^10.6.8",
+    "tsx": "^4.23.16"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1"
+  }
+}

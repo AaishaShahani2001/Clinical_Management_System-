@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Lock, Mail, Pencil, Phone, Shield, UserRound } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
@@ -6,12 +6,11 @@ import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import useAuth from '../../../hooks/useAuth.js'
 import {
   formatPatientDate,
-  getPatientDirectory,
   patientAge,
   patientInitials,
-  subscribePatients,
   withProfile,
 } from './data/mockPatients.js'
+import { fetchPatientProfile } from '../../../services/patientService.js'
 
 const tabs = [
   { id: 'overview', label: 'Overview' },
@@ -132,16 +131,46 @@ function PatientProfile() {
   const { pathname } = useLocation()
   const patientListPath = pathname.startsWith('/receptionist') ? '/receptionist/patients' : '/admin/patients'
   const { user } = useAuth()
-  const patients = useSyncExternalStore(subscribePatients, getPatientDirectory, getPatientDirectory)
   const [tab, setTab] = useState('overview')
+  const [source, setSource] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const canManage = pathname.startsWith('/receptionist')
-  const source = patients.find((item) => item.id === patientId)
+
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetchPatientProfile(patientId)
+      .then((patient) => {
+        if (cancelled) return
+        setSource(patient)
+        setError(patient ? '' : 'This patient ID is not in the directory.')
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (cancelled) return
+        setSource(null)
+        setError(err?.response?.data?.message || 'Unable to load this patient record.')
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [patientId])
+
+  if (loading) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading patient record...</p>
+      </section>
+    )
+  }
 
   if (!source) {
     return (
       <section className="rounded-[12px] border border-divider bg-white p-6">
         <h1 className="text-main-heading font-semibold text-body-text">Patient not found</h1>
-        <p className="mt-2 text-body text-muted">This patient ID is not in the directory.</p>
+        <p className="mt-2 text-body text-muted">{error || 'This patient ID is not in the directory.'}</p>
         <Link to={patientListPath} className="mt-4 inline-flex text-body font-semibold text-primary">
           Back to Patients
         </Link>

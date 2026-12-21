@@ -6,6 +6,7 @@ import SignInPage from '../pages/common/SignInPage.jsx'
 import ForgotPasswordPage from '../pages/common/ForgotPasswordPage.jsx'
 import ResetPasswordPage from '../pages/common/ResetPasswordPage.jsx'
 import SignUpPage from '../pages/common/SignUpPage.jsx'
+import VerifyEmailPage from '../pages/common/VerifyEmailPage.jsx'
 import AdminLoginPage from '../pages/admin/AdminLoginPage.jsx'
 import AdminDashboardPage from '../pages/admin/AdminDashboardPage.jsx'
 import AdminSectionPage from '../pages/admin/AdminSectionPage.jsx'
@@ -81,7 +82,11 @@ function RouteFallback({ title, message, standalone = false }) {
 }
 
 function AdminLoginRoute() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return null
+  }
   const location = useLocation()
 
   if (user && hasRole(user, [ROLES.CLINIC_ADMINISTRATOR])) {
@@ -101,6 +106,7 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/admin/login" element={<AdminLoginRoute />} />
 
       <Route

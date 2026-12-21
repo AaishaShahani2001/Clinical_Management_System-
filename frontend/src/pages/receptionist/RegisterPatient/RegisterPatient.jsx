@@ -3,19 +3,17 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Save } from 'lucide-react'
 import Button from '../../../components/common/Button.jsx'
 import { ConfirmationDialog } from '../../../components/common/Overlays.jsx'
-import { addPatientRecord, getPatientDirectory, updatePatientRecord } from '../../admin/PatientManagement/data/mockPatients.js'
 import { localPhone, personName } from '../../../utils/fieldRules.js'
+import { fetchPatientProfile, registerPatient, updatePatient } from '../../../services/patientService.js'
 import { registrationSteps } from './data/registrationOptions.js'
 import {
   clearDraft,
-  createPatientId,
   createRegistration,
   formFromPatient,
   formatIntakeStamp,
   loadDraft,
   printIntakeSummary,
   saveDraft,
-  toDirectoryRecord,
   validateStep,
 } from './data/registrationForm.js'
 import RegistrationStepper from './components/RegistrationStepper.jsx'
@@ -27,16 +25,11 @@ import SuccessDialog from './components/SuccessDialog.jsx'
 
 function readInitial(patientId) {
   if (patientId) {
-    const patient = getPatientDirectory().find((item) => item.id === patientId)
-    if (!patient) return { form: null, step: 0, restored: false, missing: true }
-    return { form: formFromPatient(patient), step: 0, restored: false, missing: false }
+    return { form: createRegistration(), step: 0, restored: false, missing: false, loading: true }
   }
   const draft = loadDraft()
-  if (draft) return { form: draft.form, step: draft.step, restored: true, missing: false }
-  const taken = new Set(getPatientDirectory().map((item) => item.id))
-  const form = createRegistration()
-  if (taken.has(form.patientId)) form.patientId = createPatientId(new Date(), taken)
-  return { form, step: 0, restored: false, missing: false }
+  if (draft) return { form: draft.form, step: draft.step, restored: true, missing: false, loading: false }
+  return { form: createRegistration(), step: 0, restored: false, missing: false, loading: false }
 }
 
 function snapshot(form) {
@@ -69,11 +62,40 @@ export default function RegisterPatient() {
   const [successOpen, setSuccessOpen] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const [printNote, setPrintNote] = useState('')
+  const [loading, setLoading] = useState(initial.loading)
+  const [missing, setMissing] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     if (!photoUrl) return undefined
     return () => URL.revokeObjectURL(photoUrl)
   }, [photoUrl])
+
+  useEffect(() => {
+    if (!patientId) return undefined
+    let cancelled = false
+    setLoading(true)
+    fetchPatientProfile(patientId)
+      .then((patient) => {
+        if (cancelled) return
+        if (!patient) {
+          setMissing(true)
+        } else {
+          setForm(formFromPatient(patient))
+          setMissing(false)
+        }
+        setLoading(false)
+      })
+      .catch(() => {
+        if (cancelled) return
+        setMissing(true)
+        setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [patientId])
 
   function updateField(field, value) {
     let nextValue = value
@@ -164,12 +186,33 @@ export default function RegisterPatient() {
         return
       }
     }
-    const previous = editing ? getPatientDirectory().find((item) => item.id === patientId) : null
-    const record = toDirectoryRecord(form, previous)
-    if (editing) updatePatientRecord(patientId, record)
-    else addPatientRecord(record)
+    submitRegistration()
+  }
+
+  async function submitRegistration() {
+    if (submitting) return
+    setSubmitting(true)
+    setSubmitError('')
+    const payload = {
+      ...form,
+      confirmIntake: true,
+    }
+    const result = editing
+      ? await updatePatient(patientId, payload)
+      : await registerPatient(payload)
+    setSubmitting(false)
+    if (!result.ok) {
+      const nextErrors = {}
+      result.errors.forEach((item) => {
+        if (item?.field) nextErrors[item.field] = item.message
+      })
+      setErrors(nextErrors)
+      setSubmitError(result.message)
+      return
+    }
     if (!editing) clearDraft()
-    setSubmitted(snapshot({ ...form, patientId: record.id }))
+    setSubmitted(snapshot({ ...form, patientId: result.patient.id }))
+    setForm((current) => ({ ...current, patientId: result.patient.id }))
     setSuccessOpen(true)
     setShowProfile(false)
     setPrintNote('')
@@ -215,7 +258,15 @@ export default function RegisterPatient() {
   const current = registrationSteps[step]
   const finalLabel = editing ? 'Update Patient' : 'Register Patient'
 
-  if (initial.missing || !form) {
+  if (loading) {
+    return (
+      <section className="rounded-[12px] border border-divider bg-white p-6">
+        <p className="text-body text-muted">Loading patient record...</p>
+      </section>
+    )
+  }
+
+  if (missing || !form) {
     return (
       <section className="rounded-[12px] border border-divider bg-white p-6">
         <h1 className="text-main-heading font-semibold text-body-text">Patient not found</h1>
@@ -243,7 +294,7 @@ export default function RegisterPatient() {
             <p className="mt-1 max-w-2xl text-body leading-6 text-muted">
               {editing
                 ? `Update the details for ${form.patientId}. Saving changes the existing patient list record.`
-                : 'Enter personal, contact, and clinical details. Saving adds this patient to the front desk list in this browser.'}
+                : 'Enter personal, contact, and clinical details. Saving adds this patient to the clinic directory.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -257,11 +308,12 @@ export default function RegisterPatient() {
           <p className="text-[13px] text-muted">A saved draft from this browser was restored.</p>
         )}
         {draftError && <p className="text-[13px] text-danger">{draftError}</p>}
+        {submitError && <p className="text-[13px] text-danger">{submitError}</p>}
 
         {showProfile && submitted ? (
           <>
             <div className="rounded-[12px] border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 text-[14px] leading-6 text-[#166534]">
-              This profile shows the intake you just submitted. It is a session preview, not a stored clinic record.
+              This profile shows the intake that was saved to the clinic directory.
             </div>
             <Step4 form={submitted} errors={{}} onChange={() => {}} onEdit={() => {}} locked />
             {printNote && <p className="text-[13px] text-danger">{printNote}</p>}
@@ -278,7 +330,7 @@ export default function RegisterPatient() {
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Patient master ID</p>
                 <p className="mt-1 text-[16px] font-semibold text-body-text">{form.patientId}</p>
-                <p className="text-[12px] text-muted">{editing ? 'Existing patient ID' : 'New patient ID'}</p>
+                <p className="text-[12px] text-muted">{editing ? 'Existing patient ID' : 'Assigned when the record is saved'}</p>
               </div>
               <div>
                 <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">Registration timestamp</p>
@@ -326,9 +378,9 @@ export default function RegisterPatient() {
                 <p className="text-[12px] text-muted sm:text-right">
                   Step {step + 1} of {registrationSteps.length}: {current.progress}
                 </p>
-                <Button onClick={goNext}>
-                  <span className="sm:hidden">{step === 3 ? finalLabel : 'Continue'}</span>
-                  <span className="hidden sm:inline">{step === 3 ? finalLabel : current.continueLabel}</span>
+                <Button onClick={goNext} disabled={submitting} loading={submitting && step === 3}>
+                  <span className="sm:hidden">{step === 3 ? (submitting ? 'Saving...' : finalLabel) : 'Continue'}</span>
+                  <span className="hidden sm:inline">{step === 3 ? (submitting ? 'Saving...' : finalLabel) : current.continueLabel}</span>
                 </Button>
               </div>
             </div>

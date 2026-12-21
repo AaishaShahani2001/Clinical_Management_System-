@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CalendarPlus, Download, RotateCcw, Shield, UserCheck, UserX, Users } from 'lucide-react'
 import ActionButton from '../../../components/common/ActionButton.jsx'
@@ -10,16 +10,13 @@ import StatusBadge from '../../../components/common/StatusBadge.jsx'
 import Table from '../../../components/common/Table.jsx'
 import { ConfirmationDialog } from '../../../components/common/Overlays.jsx'
 import {
-  PATIENT_STATUSES,
   formatPatientDate,
-  getPatientDirectory,
-  isNewPatient,
   patientAge,
   patientInitials,
   patientStatusOptions,
-  removePatientRecord,
-  subscribePatients,
 } from './data/mockPatients.js'
+import { genderOptions } from '../../receptionist/RegisterPatient/data/registrationOptions.js'
+import { fetchPatientPage, updatePatientStatus } from '../../../services/patientService.js'
 
 const PAGE_SIZE_OPTIONS = [6, 10]
 
@@ -69,7 +66,6 @@ function PatientList() {
   const { pathname } = useLocation()
   const canManage = pathname.startsWith('/receptionist')
   const patientListPath = canManage ? '/receptionist/patients' : '/admin/patients'
-  const patients = useSyncExternalStore(subscribePatients, getPatientDirectory, getPatientDirectory)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [gender, setGender] = useState('')
@@ -77,30 +73,53 @@ function PatientList() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(6)
   const [pendingDelete, setPendingDelete] = useState(null)
+  const [patients, setPatients] = useState([])
+  const [pagination, setPagination] = useState({ page: 1, limit: 6, total: 0, totalPages: 1 })
+  const [summary, setSummary] = useState({ total: 0, active: 0, inactive: 0, newThisMonth: 0 })
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [reloadKey, setReloadKey] = useState(0)
 
-  const genderOptions = useMemo(() => (
-    [...new Set(patients.map((patient) => patient.gender))].map((value) => ({ value, label: value }))
-  ), [patients])
-
-  const activeCount = patients.filter((patient) => patient.status === PATIENT_STATUSES.ACTIVE).length
-  const inactiveCount = patients.filter((patient) => patient.status === PATIENT_STATUSES.INACTIVE).length
-  const newCount = patients.filter((patient) => isNewPatient(patient)).length
-  const activePercent = patients.length ? Math.round((activeCount / patients.length) * 100) : 0
-
-  const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase()
-    return patients.filter((patient) => {
-      const matchesQuery = !term || [patient.name, patient.id, patient.email]
-        .some((value) => String(value).toLowerCase().includes(term))
-      const matchesGender = !gender || patient.gender === gender
-      const matchesStatus = !status || patient.status === status
-      return matchesQuery && matchesGender && matchesStatus
+  useEffect(() => {
+    let cancelled = false
+    setLoading(true)
+    fetchPatientPage({
+      search: query.trim() || undefined,
+      gender: gender || undefined,
+      status: status || undefined,
+      page,
+      limit: pageSize,
+    }).then((result) => {
+      if (cancelled) return
+      setPatients(result.records)
+      setPagination(result.pagination)
+      setSummary(result.summary)
+      setError('')
+      setLoading(false)
+    }).catch((err) => {
+      if (cancelled) return
+      setPatients([])
+      setError(err?.response?.data?.message || 'Unable to load patients.')
+      setLoading(false)
     })
-  }, [patients, query, gender, status])
+    return () => {
+      cancelled = true
+    }
+  }, [query, gender, status, page, pageSize, reloadKey])
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
-  const currentPage = Math.min(page, totalPages)
-  const pagePatients = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const genderFilterOptions = useMemo(
+    () => genderOptions.map((value) => ({ value, label: value })),
+    [],
+  )
+
+  const activeCount = summary.active
+  const inactiveCount = summary.inactive
+  const newCount = summary.newThisMonth
+  const activePercent = summary.total ? Math.round((activeCount / summary.total) * 100) : 0
+
+  const totalPages = pagination.totalPages
+  const currentPage = pagination.page
+  const pagePatients = patients
   const filtersActive = Boolean(query || gender || status)
 
   function resetFilters() {
@@ -221,7 +240,7 @@ function PatientList() {
       <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           label="Total patients"
-          value={patients.length}
+          value={summary.total}
           icon={Users}
           iconClass="bg-primary-light text-primary"
           accentClass="border-t-primary"
@@ -279,7 +298,7 @@ function PatientList() {
                 setPage(1)
               }}
               placeholder="All genders"
-              options={genderOptions}
+              options={genderFilterOptions}
               className="sm:w-40"
             />
             <Select
@@ -296,30 +315,44 @@ function PatientList() {
             <Button variant="secondary" icon={<RotateCcw />} onClick={resetFilters}>
               Reset
             </Button>
-            <Button variant="secondary" icon={<Download />} onClick={() => exportPatients(filtered)}>
+            <Button variant="secondary" icon={<Download />} onClick={async () => {
+              const result = await fetchPatientPage({
+                search: query.trim() || undefined,
+                gender: gender || undefined,
+                status: status || undefined,
+                page: 1,
+                limit: 100,
+              })
+              exportPatients(result.records)
+            }}>
               Export
             </Button>
           </div>
         </div>
 
         <div className="mt-4">
-          <Table
-            columns={columns}
-            data={pagePatients}
-            rowKey="id"
-            onRowClick={(patient) => navigate(`${patientListPath}/${patient.id}`)}
-            emptyVariant={filtersActive ? 'no-results' : 'no-data'}
-            emptyTitle={filtersActive ? 'No matching patients' : 'No patients yet'}
-            emptyDescription={
-              filtersActive
-                ? 'Try another name, Patient ID, email, gender, or status.'
-                : 'Registered patients will appear in this directory.'
-            }
-            emptyAction={filtersActive ? <Button variant="secondary" onClick={resetFilters}>Reset</Button> : null}
-          />
+          {error ? (
+            <p className="rounded-[10px] border border-danger/20 bg-danger-light px-3 py-2 text-label text-danger">{error}</p>
+          ) : (
+            <Table
+              columns={columns}
+              data={pagePatients}
+              rowKey="id"
+              loading={loading}
+              onRowClick={(patient) => navigate(`${patientListPath}/${patient.id}`)}
+              emptyVariant={filtersActive ? 'no-results' : 'no-data'}
+              emptyTitle={filtersActive ? 'No matching patients' : 'No patients yet'}
+              emptyDescription={
+                filtersActive
+                  ? 'Try another name, Patient ID, email, gender, or status.'
+                  : 'Registered patients will appear in this directory.'
+              }
+              emptyAction={filtersActive ? <Button variant="secondary" onClick={resetFilters}>Reset</Button> : null}
+            />
+          )}
         </div>
 
-        {filtered.length > 0 && (
+        {pagination.total > 0 && (
           <div className="mt-4 flex flex-col gap-3 border-t border-divider pt-4 lg:flex-row lg:items-center lg:justify-between">
             <label className="inline-flex items-center gap-2 text-label text-muted">
               Rows per page
@@ -341,7 +374,7 @@ function PatientList() {
               className="border-t-0 pt-0 sm:w-auto"
               currentPage={currentPage}
               totalPages={totalPages}
-              totalItems={filtered.length}
+                totalItems={pagination.total}
               itemsPerPage={pageSize}
               onPageChange={setPage}
             />
@@ -364,13 +397,14 @@ function PatientList() {
       <ConfirmationDialog
         isOpen={Boolean(pendingDelete)}
         title="Delete patient"
-        message={pendingDelete ? `Remove ${pendingDelete.name} from this front desk list? This only changes the list on this screen.` : ''}
-        confirmText="Delete"
+        message={pendingDelete ? `Mark ${pendingDelete.name} as inactive? The patient record stays in the clinic directory.` : ''}
+        confirmText="Mark inactive"
         variant="danger"
         onClose={() => setPendingDelete(null)}
-        onConfirm={() => {
-          removePatientRecord(pendingDelete.id)
+        onConfirm={async () => {
+          await updatePatientStatus(pendingDelete.id, 'inactive')
           setPendingDelete(null)
+          setReloadKey((current) => current + 1)
         }}
       />
     </div>

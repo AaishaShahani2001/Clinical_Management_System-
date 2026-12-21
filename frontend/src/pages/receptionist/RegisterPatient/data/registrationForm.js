@@ -40,7 +40,7 @@ export function formatIntakeStamp(value) {
 
 export function createRegistration(date = new Date()) {
   return {
-    patientId: createPatientId(date),
+    patientId: 'Pending',
     registeredAt: date.toISOString(),
     firstName: '',
     lastName: '',
@@ -454,7 +454,7 @@ export function printIntakeSummary(form) {
       .band { margin-top: 24px; border: 2px solid #2563eb; border-radius: 8px; padding: 12px 16px; }
     </style></head><body>
     <h1>${escapeHtml(fullName(form) || 'Patient intake')}</h1>
-    <p>Front desk preview ${escapeHtml(form.patientId)}. This summary was not written to a clinic record.</p>
+    <p>Clinic intake ${escapeHtml(form.patientId)}.</p>
     <table>
       ${row('Patient ID', form.patientId)}
       ${row('Date of birth', form.dateOfBirth)}
