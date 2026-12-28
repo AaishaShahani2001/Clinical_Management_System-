@@ -54,6 +54,10 @@ export function formatRoleId(id) {
   return `ROL-${String(id).padStart(3, '0')}`
 }
 
+export function formatSpecializationId(id) {
+  return `SPC-${String(id).padStart(3, '0')}`
+}
+
 export function permissionsToMap(rolePermissions = []) {
   return rolePermissions.reduce((map, permission) => {
     const actions = map[permission.moduleKey] || []

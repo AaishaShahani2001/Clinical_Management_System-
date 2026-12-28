@@ -1,4 +1,5 @@
 import { Router } from 'express'
+import { listPatientAppointmentsController } from '../controllers/appointmentController.js'
 import {
   createPatientController,
   getPatientController,
@@ -82,5 +83,7 @@ router.put(
   validateRequest(validatePatientPayload),
   updatePatientController,
 )
+
+router.get('/:id/appointments', authorizePatientDetail, listPatientAppointmentsController)
 
 export default router

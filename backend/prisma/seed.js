@@ -373,6 +373,42 @@ async function seedProfiles(prisma, users) {
     },
   })
 
+
+  const defaultWeek = [
+    { dayOfWeek: 'MON', isWorking: true, startTime: '09:00', endTime: '17:00', breakStart: '12:30', breakEnd: '13:30' },
+    { dayOfWeek: 'TUE', isWorking: true, startTime: '09:00', endTime: '17:00', breakStart: '12:30', breakEnd: '13:30' },
+    { dayOfWeek: 'WED', isWorking: true, startTime: '09:00', endTime: '17:00', breakStart: '12:30', breakEnd: '13:30' },
+    { dayOfWeek: 'THU', isWorking: true, startTime: '09:00', endTime: '17:00', breakStart: '12:30', breakEnd: '13:30' },
+    { dayOfWeek: 'FRI', isWorking: true, startTime: '09:00', endTime: '17:00', breakStart: '12:30', breakEnd: '13:30' },
+    { dayOfWeek: 'SAT', isWorking: true, startTime: '09:00', endTime: '13:00', breakStart: null, breakEnd: null },
+    { dayOfWeek: 'SUN', isWorking: false, startTime: null, endTime: null, breakStart: null, breakEnd: null },
+  ]
+
+  for (const day of defaultWeek) {
+    await prisma.doctorScheduleDay.upsert({
+      where: { doctorId_dayOfWeek: { doctorId: doctor.id, dayOfWeek: day.dayOfWeek } },
+      update: day,
+      create: { doctorId: doctor.id, ...day },
+    })
+  }
+
+  const extraSpecializations = [
+    { name: 'Cardiology', code: 'CARD', description: 'Heart and blood vessel conditions.' },
+    { name: 'Dermatology', code: 'DERM', description: 'Skin, hair, and nail conditions.' },
+    { name: 'ENT', code: 'ENT', description: 'Ear, nose, and throat care.' },
+    { name: 'Neurology', code: 'NEUR', description: 'Brain, spinal cord, and nerve disorders.' },
+    { name: 'Orthopedics', code: 'ORTH', description: 'Bones, joints, and muscles.' },
+    { name: 'Pediatrics', code: 'PED', description: 'Medical care for infants, children, and teens.' },
+  ]
+
+  for (const spec of extraSpecializations) {
+    await prisma.specialization.upsert({
+      where: { name: spec.name },
+      update: { code: spec.code, description: spec.description, status: 'ACTIVE' },
+      create: { ...spec, status: 'ACTIVE' },
+    })
+  }
+
   return { specialization, patient, doctor }
 }
 
